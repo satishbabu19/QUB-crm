@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Main Container -->
+  <div class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6">CRM Applicant Tracking</h1>
+    
+    <!-- UI Controls & Form inputs -->
+    <div id="pipeline" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Applicant Cards Render Here -->
+    </div>
+  </div>
+
+  <!-- Firebase SDK Modules & Initialization -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+    import { 
+      getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc, onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+    /*
+    ===================================================================
+    FIRESTORE SECURITY RULES (Publish in Firebase Console > Firestore > Rules):
+    
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        match /{document=**} {
+          allow read, write: if request.time < timestamp.date(2027, 9, 20);
+        }
+      }
+    }
+    ===================================================================
+    */
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAvTpObaKQc49llsXl1yF50wA_tkQaCPr4",
+      authDomain: "qub-crm.firebaseapp.com",
+      projectId: "qub-crm",
+      storageBucket: "qub-crm.firebasestorage.app",
+      messagingSenderId: "415474018448",
+      appId: "1:415474018448:web:3c46a3c7b92ca6547e5015"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Expose Firestore instance and functions globally for classic scripts
+    window.db = db;
+    window.firestore = { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, onSnapshot };
+  </script>
+
+  <!-- Application Logic -->
+  <script>
+    let applicants = [];
+
+    // Initialize Firestore listeners after script module loads
+    window.addEventListener('DOMContentLoaded', () => {
+      const { collection, onSnapshot } = window.firestore;
+
+      // Real-time listener for Firestore "applicants" collection
+      onSnapshot(collection(window.db, "applicants"), (snapshot) => {
+        applicants = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderPipeline();
+      });
+    });
+
+    // Save or update applicant in Firestore
+    async function saveApplicant(data, editId = null) {
+      const { collection, addDoc, doc, updateDoc } = window.firestore;
+
+      try {
+        if (editId) {
+          await updateDoc(doc(window.db, "applicants", editId), data);
+        } else {
+          await addDoc(collection(window.db, "applicants"), {
+            ...data,
+            createdAt: new Date().toISOString()
+          });
+        }
+      } catch (error) {
+        console.error("Error writing document to Firestore: ", error);
+      }
+    }
+
+    // Render applicants list to DOM
+    function renderPipeline() {
+      const pipelineEl = document.getElementById('pipeline');
+      if (!pipelineEl) return;
+      
+      if (applicants.length === 0) {
+        pipelineEl.innerHTML = `<p class="text-gray-500 italic">No applicants found.</p>`;
+        return;
+      }
+
+      pipelineEl.innerHTML = applicants.map(app => `
+        <div class="bg-white p-4 rounded shadow border border-gray-200">
+          <h3 class="font-bold text-lg">${app.name || 'Unnamed Applicant'}</h3>
+          <p class="text-sm text-gray-600">Course: ${app.course || 'N/A'}</p>
+          <p class="text-sm text-gray-600">Decision: ${app.decision || 'Pending'}</p>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
