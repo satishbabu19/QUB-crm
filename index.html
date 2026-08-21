@@ -1,115 +1,1916 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CRM Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 text-gray-800">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUB Admissions CRM</title>
+<style>
+  :root{
+    --bg:#0a0c0f;
+    --surface:#12151a;
+    --surface2:#1a1e24;
+    --surface3:#20252c;
+    --border:#262b32;
+    --text:#e9ebee;
+    --text-dim:#8b929c;
+    --text-faint:#5a616b;
+    --accent:#c8102e;
+    --accent-dim:#7a0c1e;
+    --accent-glow:rgba(200,16,46,0.15);
+    --amber:#e8a33d;
+    --green:#3ecf8e;
+    --red:#ff5c5c;
+    --blue:#5b8def;
+    --mono:'SF Mono',ui-monospace,'Cascadia Code','Consolas',monospace;
+    --sans:Cambria,Georgia,'Times New Roman',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:14px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:5px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--border);}
 
-  <!-- Main Container -->
-  <div class="container mx-auto p-6">
-    <h1 class="text-3xl font-bold mb-6">CRM Applicant Tracking</h1>
-    
-    <!-- UI Controls & Form inputs -->
-    <div id="pipeline" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- Applicant Cards Render Here -->
+  .app{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:220px;flex-shrink:0;background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:20px 0;display:flex;flex-direction:column;
+  }
+  .brand{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px;}
+  .brand-mark{width:36px;height:36px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;margin-bottom:10px;overflow:hidden;}
+  .brand-mark.has-logo{background:transparent;padding:0;}
+  .brand-mark img{width:100%;height:100%;object-fit:contain;display:block;}
+  .brand h1{font-size:15px;font-weight:700;letter-spacing:-0.2px;}
+  .brand p{font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  nav{flex:1;padding:8px 12px;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border-radius:8px;color:var(--text-dim);
+    cursor:pointer;font-size:13px;font-weight:500;margin-bottom:2px;
+    transition:background .12s, color .12s;user-select:none;
+  }
+  .nav-item:hover{background:var(--surface2);color:var(--text);}
+  .nav-item.active{background:var(--accent-glow);color:#fff;}
+  .nav-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;flex-shrink:0;}
+  .nav-item.active .dot{background:var(--accent);opacity:1;}
+  .sidebar-foot{padding:12px 20px 0;border-top:1px solid var(--border);margin-top:8px;}
+  .sidebar-foot p{font-size:10.5px;color:var(--text-faint);line-height:1.5;}
+
+  /* Main */
+  .main{flex:1;min-width:0;padding:28px 34px 60px;max-width:1400px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadein .15s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .view-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+  .view-head h2{font-size:20px;font-weight:700;letter-spacing:-0.3px;}
+  .view-head .sub{font-size:12.5px;color:var(--text-dim);margin-top:3px;}
+
+  /* Buttons */
+  .btn{
+    background:var(--surface2);border:1px solid var(--border);color:var(--text);
+    padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;
+    transition:all .12s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{background:var(--surface3);border-color:#333940;}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#d91b3a;}
+  .btn-sm{padding:5px 10px;font-size:11.5px;}
+  .btn-icon{padding:6px 8px;}
+  .btn-danger{color:var(--red);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* Cards / stats */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
+  .stat-card .label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;font-weight:600;}
+  .stat-card .value{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-0.5px;}
+  .stat-card .delta{font-size:11px;margin-top:4px;color:var(--text-faint);}
+  .stat-card.accent{border-color:var(--accent-dim);}
+  .stat-card.accent .value{color:var(--accent);}
+  .stat-card.warn .value{color:var(--amber);}
+  .stat-card.good .value{color:var(--green);}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px;}
+  .panel h3{font-size:13.5px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+  .panel h3 span.muted{font-size:11px;color:var(--text-dim);font-weight:500;}
+
+  .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+  @media(max-width:1000px){.two-col{grid-template-columns:1fr;}}
+
+  /* Bars */
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px;}
+  .bar-row .bl{width:118px;flex-shrink:0;color:var(--text-dim);text-align:right;font-size:11.5px;}
+  .bar-track{flex:1;height:16px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative;}
+  .bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .3s;}
+  .bar-row .bv{width:34px;flex-shrink:0;font-weight:700;font-size:11.5px;}
+
+  .month-chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:10px;}
+  .month-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+  .month-bar{width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px;transition:height .3s;}
+  .month-col .ml{font-size:10px;color:var(--text-faint);}
+  .month-col .mv{font-size:10.5px;font-weight:700;color:var(--text-dim);}
+
+  /* Tables */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  thead th{
+    background:var(--surface2);text-align:left;padding:9px 12px;font-weight:600;
+    color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.3px;
+    white-space:nowrap;border-bottom:1px solid var(--border);position:sticky;top:0;
+  }
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface2);}
+  .appid{font-family:var(--mono);color:var(--text-dim);font-size:11.5px;}
+  .empty-row td{text-align:center;color:var(--text-faint);padding:30px;}
+
+  .badge{display:inline-block;padding:2.5px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.2px;}
+  .badge-CO{background:rgba(91,141,239,.15);color:var(--blue);}
+  .badge-UO{background:rgba(62,207,142,.15);color:var(--green);}
+  .badge-Reject,.badge-Refusal,.badge-Withdrawal{background:rgba(255,92,92,.15);color:var(--red);}
+  .badge-Waitlist,.badge-Doubt,.badge-OnHold{background:rgba(232,163,61,.15);color:var(--amber);}
+  .badge-Refer,.badge-AcademicProg,.badge-RefertoSchool{background:rgba(139,146,156,.18);color:var(--text-dim);}
+  .badge-New{background:rgba(200,16,46,.15);color:var(--accent);}
+
+  /* Toolbar / filters */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+  input[type=text],input[type=search],input[type=date],input[type=number],select,textarea{
+    background:var(--surface2);border:1px solid var(--border);color:var(--text);
+    padding:8px 11px;border-radius:7px;font-size:12.5px;font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-dim);}
+  .search-box{flex:1;min-width:180px;max-width:320px;}
+  .toolbar select{cursor:pointer;}
+
+  /* Forms */
+  .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .form-grid.cols3{grid-template-columns:repeat(3,1fr);}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+  .field input,.field select,.field textarea{width:100%;}
+  .field textarea{resize:vertical;min-height:60px;}
+  .form-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;}
+
+  /* Modal */
+  .modal-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+    z-index:100;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;
+  }
+  .modal-backdrop.active{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:640px;}
+  .modal h3{font-size:15px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+  .modal .close{cursor:pointer;color:var(--text-dim);font-size:18px;}
+
+  .pill-tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:9px;margin-bottom:18px;width:fit-content;}
+  .pill-tab{padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text-dim);}
+  .pill-tab.active{background:var(--surface3);color:var(--text);}
+
+  .note-output{
+    background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+    padding:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;min-height:60px;
+    font-family:var(--mono);color:var(--text);
+  }
+  .check-list{display:flex;flex-direction:column;gap:8px;}
+  .check-item{display:flex;align-items:center;gap:9px;background:var(--surface2);padding:9px 12px;border-radius:7px;font-size:12.5px;}
+  .check-item input{width:auto;}
+
+  .alert-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;background:var(--surface2);margin-bottom:7px;font-size:12px;}
+  .alert-row .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;text-transform:uppercase;}
+  .tag-danger{background:rgba(255,92,92,.15);color:var(--red);}
+  .tag-warn{background:rgba(232,163,61,.15);color:var(--amber);}
+  .alert-row .desc{flex:1;color:var(--text-dim);}
+  .alert-row .who{color:var(--text);font-weight:600;}
+
+  .toast{
+    position:fixed;bottom:24px;right:24px;background:var(--surface3);border:1px solid var(--border);
+    padding:11px 18px;border-radius:8px;font-size:12.5px;font-weight:600;z-index:200;
+    box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;
+  }
+  .toast.show{display:block;animation:toastin .2s ease;}
+  @keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .hint{font-size:11.5px;color:var(--text-faint);margin-top:8px;line-height:1.5;}
+  .actions-cell{display:flex;gap:5px;}
+  .privacy-note{
+    background:linear-gradient(135deg,var(--accent-glow),transparent);
+    border:1px solid var(--accent-dim);border-radius:9px;padding:12px 15px;font-size:11.5px;
+    color:var(--text-dim);margin-bottom:20px;line-height:1.6;
+  }
+  .privacy-note b{color:var(--text);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark"><span id="brandMarkText">Q</span><img id="brandMarkImg" style="display:none;" alt="QUB logo"></div>
+      <h1>QUB Admissions</h1>
+      <p>Local pipeline &amp; reference CRM</p>
+    </div>
+    <nav id="nav">
+      <div class="nav-item active" data-view="dashboard"><span class="dot"></span>Dashboard</div>
+      <div class="nav-item" data-view="pipeline"><span class="dot"></span>Applicant Pipeline</div>
+      <div class="nav-item" data-view="waitlist"><span class="dot"></span>Waitlist</div>
+      <div class="nav-item" data-view="referrals"><span class="dot"></span>Refer to School</div>
+      <div class="nav-item" data-view="offernotes"><span class="dot"></span>Offer Note Builder</div>
+      <div class="nav-item" data-view="english"><span class="dot"></span>English Requirement</div>
+      <div class="nav-item" data-view="aoref"><span class="dot"></span>AO / Course Reference</div>
+      <div class="nav-item" data-view="deposit"><span class="dot"></span>Deposit Deadlines</div>
+      <div class="nav-item" data-view="data"><span class="dot"></span>Import / Export</div>
+    </nav>
+    <div class="sidebar-foot">
+      <p>All data stays in this browser (localStorage) on this machine. Nothing is uploaded or synced.</p>
     </div>
   </div>
 
-  <!-- Firebase SDK Modules & Initialization -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-    import { 
-      getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc, onSnapshot 
-    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+  <div class="main">
 
-    /*
-    ===================================================================
-    FIRESTORE SECURITY RULES (Publish in Firebase Console > Firestore > Rules):
-    
-    rules_version = '2';
-    service cloud.firestore {
-      match /databases/{database}/documents {
-        match /{document=**} {
-          allow read, write: if request.time < timestamp.date(2027, 9, 20);
-        }
-      }
-    }
-    ===================================================================
-    */
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="view-head">
+        <div><h2>Dashboard</h2><div class="sub">Live snapshot of your pipeline</div></div>
+        <button class="btn btn-primary" onclick="showApplicantModal()">+ New Applicant</button>
+      </div>
 
-    // Your web app's Firebase configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyAvTpObaKQc49llsXl1yF50wA_tkQaCPr4",
-      authDomain: "qub-crm.firebaseapp.com",
-      projectId: "qub-crm",
-      storageBucket: "qub-crm.firebasestorage.app",
-      messagingSenderId: "415474018448",
-      appId: "1:415474018448:web:3c46a3c7b92ca6547e5015"
-    };
+      <div class="stat-grid" id="statGrid"></div>
 
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // Expose Firestore instance and functions globally for classic scripts
-    window.db = db;
-    window.firestore = { collection, getDocs, addDoc, doc, updateDoc, deleteDoc, onSnapshot };
-  </script>
-
-  <!-- Application Logic -->
-  <script>
-    let applicants = [];
-
-    // Initialize Firestore listeners after script module loads
-    window.addEventListener('DOMContentLoaded', () => {
-      const { collection, onSnapshot } = window.firestore;
-
-      // Real-time listener for Firestore "applicants" collection
-      onSnapshot(collection(window.db, "applicants"), (snapshot) => {
-        applicants = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        renderPipeline();
-      });
-    });
-
-    // Save or update applicant in Firestore
-    async function saveApplicant(data, editId = null) {
-      const { collection, addDoc, doc, updateDoc } = window.firestore;
-
-      try {
-        if (editId) {
-          await updateDoc(doc(window.db, "applicants", editId), data);
-        } else {
-          await addDoc(collection(window.db, "applicants"), {
-            ...data,
-            createdAt: new Date().toISOString()
-          });
-        }
-      } catch (error) {
-        console.error("Error writing document to Firestore: ", error);
-      }
-    }
-
-    // Render applicants list to DOM
-    function renderPipeline() {
-      const pipelineEl = document.getElementById('pipeline');
-      if (!pipelineEl) return;
-      
-      if (applicants.length === 0) {
-        pipelineEl.innerHTML = `<p class="text-gray-500 italic">No applicants found.</p>`;
-        return;
-      }
-
-      pipelineEl.innerHTML = applicants.map(app => `
-        <div class="bg-white p-4 rounded shadow border border-gray-200">
-          <h3 class="font-bold text-lg">${app.name || 'Unnamed Applicant'}</h3>
-          <p class="text-sm text-gray-600">Course: ${app.course || 'N/A'}</p>
-          <p class="text-sm text-gray-600">Decision: ${app.decision || 'Pending'}</p>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Decision breakdown <span class="muted">all applicants</span></h3>
+          <div id="decisionBars"></div>
         </div>
-      `).join('');
+        <div class="panel">
+          <h3>Needs attention</h3>
+          <div id="attentionList"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Waitlist follow-ups due today <span class="muted" id="todayDateLabel"></span></h3>
+        <div id="todayWaitlist"></div>
+      </div>
+
+      <div class="panel">
+        <h3>New applications by month <span class="muted">from Submitted Date</span></h3>
+        <div class="month-chart" id="monthChart"></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="view-head">
+        <div><h2>Applicant Pipeline</h2><div class="sub"><span id="pipelineCount">0</span> applicants</div></div>
+        <button class="btn btn-primary" onclick="showApplicantModal()">+ New Applicant</button>
+      </div>
+      <div class="toolbar">
+        <input type="search" class="search-box" id="pipelineSearch" placeholder="Search name, App ID, course, nationality...">
+        <select id="filterDecision"><option value="">All decisions</option></select>
+        <select id="filterResidency"><option value="">All residency</option><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option></select>
+        <select id="filterSchool"><option value="">All schools</option></select>
+        <button class="btn btn-sm" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>App ID</th><th>Applicant</th><th>Residency</th><th>Nationality</th><th>School</th><th>Course</th>
+            <th>Submitted</th><th>Admit Term</th><th>Decision</th><th>Date Actioned</th><th>Support AO</th><th></th>
+          </tr></thead>
+          <tbody id="pipelineBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WAITLIST -->
+    <div class="view" id="view-waitlist">
+      <div class="view-head">
+        <div><h2>Waitlist</h2><div class="sub">School responses &amp; follow-up attempts</div></div>
+        <button class="btn btn-primary" onclick="showWaitlistModal()">+ New Waitlist Entry</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>App ID</th><th>Attempt 1</th><th>Attempt 2</th><th>Attempt 3</th><th>Final Status</th><th></th>
+          </tr></thead>
+          <tbody id="waitlistBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REFER TO SCHOOL -->
+    <div class="view" id="view-referrals">
+      <div class="view-head">
+        <div><h2>Refer to School</h2><div class="sub">Applications referred out to school for a decision — tracked separately from Waitlist</div></div>
+        <button class="btn btn-primary" onclick="showReferralModal()">+ New Referral</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>App ID</th><th>Applicant</th><th>School AO</th><th>Officer</th><th>Email Sent</th><th>Responded</th>
+            <th>Offer/Reject Issued</th><th></th>
+          </tr></thead>
+          <tbody id="referralsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OFFER NOTE BUILDER -->
+    <div class="view" id="view-offernotes">
+      <div class="view-head"><div><h2>Offer Note Builder</h2><div class="sub">Generates copy-ready offer recommendation text</div></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="pill-tabs">
+            <div class="pill-tab active" data-notetype="international" onclick="setNoteType('international')">International App</div>
+            <div class="pill-tab" data-notetype="gift" onclick="setNoteType('gift')">GIFT App</div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Course</label><input type="text" id="note_course" placeholder="e.g. Business Analytics MSC"></div>
+            <div class="field"><label>Country</label><input type="text" id="note_country" placeholder="e.g. India"></div>
+            <div class="field"><label>Citizenship doc</label>
+              <select id="note_citizenship"><option>Provided</option><option>Not Provided</option><option>N/A</option></select>
+            </div>
+            <div class="field"><label>English requirement</label><input type="text" id="note_english_req" placeholder="e.g. 6.5 (5.5)"></div>
+            <div class="field"><label>English status</label>
+              <select id="note_english"><option>Met</option><option>Not Met</option></select>
+            </div>
+            <div class="field"><label>Academic status</label>
+              <select id="note_academic"><option>Completed</option><option>Pursuing</option></select>
+            </div>
+            <div class="field" style="grid-column:1/-1;"><label>Academic condition detail (if Pursuing)</label>
+              <input type="text" id="note_academic_detail" placeholder="e.g. Successful Completion of Bachelor degree with XX out of XX + GIFT OS Verify Quals"></div>
+            <div class="field"><label>Transcripts</label>
+              <select id="note_transcripts"><option>Provided</option><option>Not Provided</option></select>
+            </div>
+            <div class="field"><label>Degree certificate</label>
+              <select id="note_degreecert"><option>Provided</option><option>Not Provided</option></select>
+            </div>
+            <div class="field"><label>Deposit required</label>
+              <select id="note_deposit"><option>No</option><option>Yes</option></select>
+            </div>
+            <div class="field"><label>Deposit condition text</label>
+              <input type="text" id="note_deposit_text" placeholder="e.g. Deposit (£1000 by 15th August)"></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;margin-top:18px;">
+            <button class="btn btn-primary" onclick="generateOfferNote()">Generate note</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Generated recommendation</h3>
+          <div class="note-output" id="noteOutput">Fill in the form and click Generate.</div>
+          <div class="form-actions">
+            <button class="btn btn-sm" onclick="copyNoteOutput()">Copy to clipboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGLISH -->
+    <div class="view" id="view-english">
+      <div class="view-head"><div><h2>English Requirement Checker</h2><div class="sub">v1 — using IELTS-equivalent tiers seen in your AO reference sheet</div></div></div>
+      <div class="panel" style="border-color:var(--accent-dim);">
+        <div class="hint" style="margin-top:0;">This is a starting version built from the tiers found in your AO sheet (6.5(5.5), 6.0(5.5), 6.5(6.0)) plus standard UKVI-recognised test equivalencies for reference. If you upload your original English checker tool, I'll replace this with your exact scoring logic, note-text format, and Standard XII board rules.</div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Check a score</h3>
+          <div class="form-grid">
+            <div class="field"><label>Required tier</label>
+              <select id="eng_tier">
+                <option value="6.5-5.5">6.5 overall (5.5 each band)</option>
+                <option value="6.0-5.5">6.0 overall (5.5 each band)</option>
+                <option value="6.5-6.0">6.5 overall (6.0 each band) — MBA tier</option>
+              </select>
+            </div>
+            <div class="field"><label>Test taken</label>
+              <select id="eng_test">
+                <option value="IELTS">IELTS Academic</option>
+                <option value="TOEFL">TOEFL iBT</option>
+                <option value="PTE">PTE Academic</option>
+                <option value="Duolingo">Duolingo English Test</option>
+                <option value="Cambridge">Cambridge C1 Advanced / C2 Proficiency</option>
+                <option value="XII">India Standard XII (English medium)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field"><label>Overall score</label><input type="text" id="eng_overall" placeholder="e.g. 6.5 or 90 (TOEFL) or 65 (PTE)"></div>
+            <div class="field"><label>Lowest band/section score</label><input type="text" id="eng_band" placeholder="e.g. 5.5 or 20 (TOEFL) or 54 (PTE)"></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;margin-top:16px;">
+            <button class="btn btn-primary" onclick="checkEnglish()">Check requirement</button>
+          </div>
+          <div class="hint" id="eng_result" style="font-size:13px;color:var(--text);margin-top:14px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Reference equivalency (indicative)</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Tier</th><th>IELTS</th><th>TOEFL iBT</th><th>PTE Academic</th><th>Duolingo</th></tr></thead>
+            <tbody>
+              <tr><td>6.5 (5.5)</td><td>6.5 / 5.5</td><td>88 / 17</td><td>58 / 42</td><td>110 / 95</td></tr>
+              <tr><td>6.0 (5.5)</td><td>6.0 / 5.5</td><td>79 / 17</td><td>50 / 42</td><td>95 / 95</td></tr>
+              <tr><td>6.5 (6.0)</td><td>6.5 / 6.0</td><td>88 / 20</td><td>58 / 50</td><td>110 / 105</td></tr>
+            </tbody>
+          </table></div>
+          <div class="hint">Indicative mapping only — verify against QUB's official Direct Entry Requirements list before use in a formal offer decision.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AO REFERENCE -->
+    <div class="view" id="view-aoref">
+      <div class="view-head">
+        <div><h2>AO / Course Reference</h2><div class="sub">School → Programme → Support AO → IELTS → Deposit</div></div>
+        <button class="btn btn-primary" onclick="showAoModal()">+ Add Row</button>
+      </div>
+
+      <div class="panel">
+        <h3>Set deposit for a whole school <span class="muted">applies to every course under that school/track in one go</span></h3>
+        <div class="form-grid cols3">
+          <div class="field"><label>Track</label>
+            <select id="bulk_track"><option>International</option><option>GIFT</option></select></div>
+          <div class="field"><label>School</label>
+            <select id="bulk_school"></select></div>
+          <div class="field"><label>Deposit required</label>
+            <select id="bulk_deposit"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label>Deposit amount</label><input type="text" id="bulk_amount" placeholder="e.g. £1000"></div>
+          <div class="field"><label>Deposit date / text</label><input type="text" id="bulk_depositdate" placeholder="e.g. 31st August"></div>
+        </div>
+        <div class="form-actions" style="justify-content:flex-start;margin-top:14px;">
+          <button class="btn btn-primary" onclick="applyBulkDeposit()">Apply to this school</button>
+        </div>
+        <div class="hint" id="bulkDepositResult"></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" class="search-box" id="aoSearch" placeholder="Search school, course, or AO name...">
+        <select id="aoTrackFilter">
+          <option value="">All tracks</option>
+          <option value="International">International</option>
+          <option value="GIFT">GIFT</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Track</th><th>School</th><th>Programme</th><th>Support AO(s)</th><th>IELTS</th><th>Deposit</th><th>Amount</th><th>Deposit Date</th><th></th></tr></thead>
+          <tbody id="aoBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="view" id="view-deposit">
+      <div class="view-head"><div><h2>Deposit Deadlines</h2><div class="sub">Fortnightly lookup — offer date range → deposit deadline</div></div></div>
+      <div class="panel">
+        <h3>Find a deadline</h3>
+        <div class="form-grid cols3">
+          <div class="field"><label>Offer / decision date</label><input type="date" id="deposit_date"></div>
+        </div>
+        <div class="form-actions" style="justify-content:flex-start;">
+          <button class="btn btn-primary" onclick="lookupDeposit()">Find deadline</button>
+        </div>
+        <div class="hint" id="deposit_result" style="font-size:13px;color:var(--text);"></div>
+      </div>
+      <div class="panel">
+        <h3>Full schedule</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Offer date range start</th><th>Deposit deadline</th></tr></thead>
+          <tbody id="depositBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="view" id="view-data">
+      <div class="view-head"><div><h2>Import / Export</h2><div class="sub">Everything stays local — files are read and written directly in your browser</div></div></div>
+      <div class="privacy-note">
+        <b>Privacy note:</b> Import/export runs entirely client-side using your browser's file APIs. No applicant data is sent to any server, Anthropic, or anyone else — it never leaves this machine unless you email or copy the exported file yourself.
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Import applicants</h3>
+          <div class="hint" style="margin-top:0;">Accepts CSV exported from your PG Apps / Daily Apps sheet. Expected columns (order-independent, header names must roughly match): AO Name, App ID, Applicant, Residency, Nationality, QUB School, Name of Course, Submitted Date, Admit Term, Decision, Date Actioned.</div>
+          <input type="file" id="csvImportInput" accept=".csv" style="margin-top:12px;">
+          <div class="form-actions" style="justify-content:flex-start;">
+            <button class="btn btn-primary" onclick="importCsv()">Import CSV</button>
+          </div>
+          <div class="hint" id="importResult"></div>
+        </div>
+        <div class="panel">
+          <h3>Export</h3>
+          <div class="hint" style="margin-top:0;">Download your current data as CSV or a full JSON backup.</div>
+          <div class="form-actions" style="justify-content:flex-start;">
+            <button class="btn" onclick="exportApplicantsCsv()">Export applicants (CSV)</button>
+            <button class="btn" onclick="exportWaitlistCsv()">Export waitlist (CSV)</button>
+            <button class="btn" onclick="exportJsonBackup()">Full backup (JSON)</button>
+          </div>
+          <div class="hint" style="margin-top:16px;">Restore from a JSON backup:</div>
+          <input type="file" id="jsonImportInput" accept=".json" style="margin-top:8px;">
+          <div class="check-item" style="margin-top:10px;max-width:340px;">
+            <input type="checkbox" id="restoreConfirmCheck">
+            <label for="restoreConfirmCheck" style="font-size:11.5px;color:var(--text-dim);">I understand this overwrites all current data</label>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;">
+            <button class="btn btn-danger" onclick="restoreJsonBackup()">Restore</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Applicant Modal -->
+<div class="modal-backdrop" id="applicantModalBackdrop">
+  <div class="modal">
+    <h3><span id="applicantModalTitle">New Applicant</span><span class="close" onclick="closeModal('applicantModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="app_editId">
+    <div class="form-grid">
+      <div class="field"><label>App ID</label><input type="text" id="app_appid" placeholder="PGADM-000000000"></div>
+      <div class="field"><label>Applicant name</label><input type="text" id="app_name"></div>
+      <div class="field"><label>Residency</label>
+        <select id="app_residency" onchange="onResidencyOrCourseChange()"><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option></select></div>
+      <div class="field"><label>Nationality</label><input type="text" id="app_nationality"></div>
+      <div class="field"><label>QUB School</label>
+        <select id="app_school" onchange="onSchoolChange()"></select></div>
+      <div class="field"><label>Course</label>
+        <select id="app_course" onchange="onResidencyOrCourseChange()"></select></div>
+      <div class="field"><label>Submitted date</label><input type="date" id="app_submitted"></div>
+      <div class="field"><label>Admit term</label><input type="date" id="app_admitterm"></div>
+      <div class="field"><label>Decision</label>
+        <select id="app_decision">
+          <option value="">New / Not decided</option>
+          <option>CO</option><option>UO</option><option>Doubt</option><option>Reject</option>
+          <option>Refer to School</option><option>Waitlist</option><option>On Hold (Appli)</option>
+          <option>Refer (PC)</option><option>Refer (ENIC)</option><option>Refusal</option>
+          <option>Academic Prog</option><option>Withdrawal</option>
+        </select></div>
+      <div class="field"><label>Date actioned</label><input type="date" id="app_dateactioned"></div>
+      <div class="field"><label>Support AO (auto)</label><input type="text" id="app_ao" placeholder="auto-filled from course"></div>
+      <div class="field"><label>IELTS requirement (auto)</label><input type="text" id="app_ielts" placeholder="auto-filled from course"></div>
+      <div class="field"><label>Deposit required (auto)</label><input type="text" id="app_deposit" placeholder="auto-filled from course"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="app_notes"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('applicantModalBackdrop')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveApplicant()">Save applicant</button>
+    </div>
+  </div>
+</div>
+
+<!-- Waitlist Modal -->
+<div class="modal-backdrop" id="waitlistModalBackdrop">
+  <div class="modal">
+    <h3><span id="waitlistModalTitle">New Waitlist Entry</span><span class="close" onclick="closeModal('waitlistModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="wl_editId">
+    <div class="form-grid">
+      <div class="field"><label>App ID</label><input type="text" id="wl_appid" placeholder="PGADM-000000000"></div>
+      <div class="field"><label>Applicant name</label><input type="text" id="wl_name"></div>
+      <div class="field"><label>School AO name</label><input type="text" id="wl_schoolao"></div>
+      <div class="field"><label>Officer (initials)</label><input type="text" id="wl_officer"></div>
+      <div class="field"><label>Email sent</label><select id="wl_emailsent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Responded</label><select id="wl_responded"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Offer/Reject issued</label><select id="wl_issued"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Final status</label>
+        <select id="wl_finalstatus"><option value="">Pending</option><option>Issued CO</option><option>Issued UO</option><option>Withdrawn</option><option>Rejected</option><option>Waitlist (OnHold)</option><option>Refer to School</option></select></div>
+      <div class="field"><label>Attempt 1 date</label><input type="date" id="wl_a1date" onchange="autoCalcWaitlistAttempts()"></div>
+      <div class="field"><label>Attempt 1 sent</label><select id="wl_a1sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 2 date <span style="color:var(--text-faint);text-transform:none;font-weight:400;">(auto: +7 days)</span></label><input type="date" id="wl_a2date"></div>
+      <div class="field"><label>Attempt 2 sent</label><select id="wl_a2sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 3 date <span style="color:var(--text-faint);text-transform:none;font-weight:400;">(auto: +14 days)</span></label><input type="date" id="wl_a3date"></div>
+      <div class="field"><label>Attempt 3 sent</label><select id="wl_a3sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="wl_notes"></textarea></div>
+    </div>
+    <div class="hint" style="margin-top:0;">Attempt 2 and 3 dates fill in automatically as 7 and 14 days after Attempt 1 — edit them directly afterward if you need a different schedule.</div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('waitlistModalBackdrop')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveWaitlist()">Save entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Referral Modal -->
+<div class="modal-backdrop" id="referralModalBackdrop">
+  <div class="modal">
+    <h3><span id="referralModalTitle">New Referral</span><span class="close" onclick="closeModal('referralModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="ref_editId">
+    <div class="form-grid">
+      <div class="field"><label>App ID</label><input type="text" id="ref_appid" placeholder="PGADM-000000000"></div>
+      <div class="field"><label>Applicant name</label><input type="text" id="ref_name"></div>
+      <div class="field"><label>School AO name</label><input type="text" id="ref_schoolao"></div>
+      <div class="field"><label>Officer (initials)</label><input type="text" id="ref_officer"></div>
+      <div class="field"><label>Email sent</label><select id="ref_emailsent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Responded</label><select id="ref_responded"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Offer/Reject issued</label><select id="ref_issued"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Final status</label>
+        <select id="ref_finalstatus"><option value="">Pending</option><option>Issued CO</option><option>Issued UO</option><option>Withdrawn</option><option>Rejected</option><option>Waitlist (OnHold)</option></select></div>
+      <div class="field"><label>Attempt 1 date</label><input type="date" id="ref_a1date"></div>
+      <div class="field"><label>Attempt 1 sent</label><select id="ref_a1sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 2 date</label><input type="date" id="ref_a2date"></div>
+      <div class="field"><label>Attempt 2 sent</label><select id="ref_a2sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 3 date</label><input type="date" id="ref_a3date"></div>
+      <div class="field"><label>Attempt 3 sent</label><select id="ref_a3sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="ref_notes"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('referralModalBackdrop')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReferral()">Save referral</button>
+    </div>
+  </div>
+</div>
+
+<!-- AO Modal -->
+<div class="modal-backdrop" id="aoModalBackdrop">
+  <div class="modal">
+    <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="ao_editId">
+    <div class="form-grid">
+      <div class="field"><label>Track</label><select id="ao_track"><option>International</option><option>GIFT</option></select></div>
+      <div class="field"><label>School</label><input type="text" id="ao_school"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Programme</label><input type="text" id="ao_programme"></div>
+      <div class="field"><label>Support AO(s)</label><input type="text" id="ao_ao"></div>
+      <div class="field"><label>IELTS</label><input type="text" id="ao_ielts"></div>
+      <div class="field"><label>Deposit required</label><select id="ao_deposit"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Deposit amount</label><input type="text" id="ao_amount" placeholder="e.g. £1000"></div>
+      <div class="field"><label>Deposit date text</label><input type="text" id="ao_depositdate"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('aoModalBackdrop')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAoRow()">Save row</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   LOGO — paste a base64 data URL below to show your real QUB logo
+   instead of the "Q" placeholder.
+   ========================================================= */
+const CUSTOM_LOGO_DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAB+CAIAAABtQTLfAABBY0lEQVR4nO29d5QmV3Xu/ZxU8c39dpruyUnSKIwSkjzKWaAEIgklQASDCMbAtbnANcbGcI19wTZghEQSyoGkSJJACVAcoTQzmhw695vfSifdP3qQsa32N8wMGu5nPavXml6zqk5V/er0Pvvss88uYq3FK9oXovv6Bv776hX0+0yvoN9negX9PtMr6PeZXkG/z/QK+n2mV9DvM72Cfp/pFfT7TK+g32faLfQRppBNwuhOF7FOgQRA+79dLKgLq2AABcgMMoGSkFplu3g6351rEqmNFJQzP4QCBzQAl0j896JPpSXaWKW0VYob+A4Ft5zt4um7hd4lAfUtKAgAqMxG0MZwT//3Qi84BaPgnFtwCsBEyDRsHv6unL476LM4csNc16QaLmNgnHDwGGD/zUYOKU2mNSc0FIwYQFOfsRhqF08nuxOvT2M4blfpyJiy69IsJQ5ayArI/95N/b8sApOApoA2JieJAwJuwDQgduX03en10mihaSCoATgUJutwWZFGKOxGY/8va+12b/Fc4wWgFA6gAEu1yhj/g6G3fgCNNJUW2c7Xuz+67M+L27YlaM+p79bI8f+sJpfMWXrJBX0XnptU+gwBGABouqvj7O7AiEFslrm+0+eWIJ3885sHxjb4MM1dNnP//1A4Xes74QRo5kF1M6IIIwIK3Nm103dnYCwaoj1ODLg1KKPcSi3YFMuYzyNCE+q20a04KKDrIKIU1VLOCB3T1PF4SEUGNQaMlEsG/CV/HC+fQrlwYyiUSxmSjud0HaHhWpGPKYshQ87LfsF6Ycv3c7Ap4ghpN2BJtajBEkRWhAm6risixDtclGl+uwPKvSaMJcISYcA12MzPzHUJ3BSizkjNUYkPkmMIkXra9tA27fZVixTdkPMWpM17CdIQcbsidF6k4CEY5wZQPswuYtybJqISg8MxYWWqo+sKMSBBiXHajXEObkEnk8iFU+KFXkV0vd2acU7/k9ompRAGNgAPJAh4kIDAZmhIFWQBd0xgEwvVKgJF4YwGNNAhS5MsaolIeeAUXmDMJFxjSRGenXp1S113Nn0x/p046mNl3G4U93+mSzt+52E2A/4A/vB9f3eI6f48A1/y5s2/8B7L7v8m/d6M///3f3eD+/+8zM3v5l0m/M4+3E2D4LTh5iXk9i3O335D/A/f2d7kO3vA3M52q5t0a2/w0w662y2z/v2v+Xk3kS/A04/s1uEa4v/23n4e7E3yL0S0BvA3wP6/099307+6jG15E8mR15iNq706o4+jYm0B6D/2WvC189j12s/fXvN886i1y9C8592A3P+d69w48mAnmOn4m/2H33eX+2/fP9j36vH6z8S18b1vOveB4P39t30p/s//12S7A/+6+bnn7//5nff/3440u34Sdt/+I6//9k+y/u2I2f64TeeX/c8e23Gvd5//73+TzeqP+v03qL3S/e+C9+9C9f1+v8A1E///8I9/X5u945N9H8C646o7+uN27c/36e/+f//J43/t2n0m8n/2vB7x6P/k4eA2S9/v3/9/vB5d7/m1A3y8sM33pTf2A2A8+ePvvp+56N/fvfO///X/+Xk7N/mFp58qN96A+D+p5mB3eS32/Sdtv/0A67Sffq/B8C9v4v94j18A+H//yfpz3a6A9933f/6j+M30f8Jmze4t33pS+m3L5X/i33y13j/I2o2i/Ouu/XoG/9s9P153/zO+wA9z/+0D3a8eG1j4N5328N1z4G/wA8x9+L35w7883dOPX/X/wH/fUvA7/z//z+/m/13374T1A3/Mfb12yX2f/mJ9r5f3Gff/q9e4+6X6vG6u23mR84/2X/t//2f3u//A3vUAn/m7fT8+5O/+dGef7/gNf9m95/1D/p/13v34Xv/1S3e27Xfv/3468E31g3+sI8e23f9P/9I73/9d6387a3I/+4/8a+Mvf9//2/v5/S20mXyP1A5x7z/P+/j37f717O4P7zO0S++515o/4f++993/Mff6yv+R/iR+5+Mv+P32e+/9R3/I/X/qD8d3wT0m01vAvz+/5/i/wE+f5L3/tD/f+P2n/a+7f9/n87+j28k/88A)
+`;
+
+/* =========================================================
+   DEPOSIT SCHEDULE DATA
+   ========================================================= */
+const DEPOSIT_SCHEDULE = [
+  { start: "2025-09-01", end: "2025-09-14", deadline: "30th September 2025" },
+  { start: "2025-09-15", end: "2025-09-28", deadline: "15th October 2025" },
+  { start: "2025-09-29", end: "2025-10-12", deadline: "31st October 2025" },
+  { start: "2025-10-13", end: "2025-10-26", deadline: "15th November 2025" },
+  { start: "2025-10-27", end: "2025-11-09", deadline: "30th November 2025" },
+  { start: "2025-11-10", end: "2025-11-23", deadline: "15th December 2025" },
+  { start: "2025-11-24", end: "2025-12-07", deadline: "31st December 2025" },
+  { start: "2025-12-08", end: "2025-12-21", deadline: "15th January 2026" },
+  { start: "2025-12-22", end: "2026-01-04", deadline: "31st January 2026" },
+  { start: "2026-01-05", end: "2026-01-18", deadline: "15th February 2026" },
+  { start: "2026-01-19", end: "2026-02-01", deadline: "28th February 2026" },
+  { start: "2026-02-02", end: "2026-02-15", deadline: "15th March 2026" },
+  { start: "2026-02-16", end: "2026-03-01", deadline: "31st March 2026" },
+  { start: "2026-03-02", end: "2026-03-15", deadline: "15th April 2026" },
+  { start: "2026-03-16", end: "2026-03-29", deadline: "30th April 2026" },
+  { start: "2026-03-30", end: "2026-04-12", deadline: "15th May 2026" },
+  { start: "2026-04-13", end: "2026-04-26", deadline: "31st May 2026" },
+  { start: "2026-04-27", end: "2026-05-10", deadline: "15th June 2026" },
+  { start: "2026-05-11", end: "2026-05-24", deadline: "30th June 2026" },
+  { start: "2026-05-25", end: "2026-06-07", deadline: "15th July 2026" },
+  { start: "2026-06-08", end: "2026-06-21", deadline: "31st July 2026" },
+  { start: "2026-06-22", end: "2026-07-05", deadline: "15th August 2026" },
+  { start: "2026-07-06", end: "2026-07-19", deadline: "31st August 2026" },
+  { start: "2026-07-20", end: "2026-08-02", deadline: "15th September 2026" },
+  { start: "2026-08-03", end: "2026-08-16", deadline: "30th September 2026" },
+  { start: "2026-08-17", end: "2026-08-31", deadline: "15th October 2026" }
+];
+
+/* =========================================================
+   SEED AO REFERENCE DATA
+   ========================================================= */
+const SEED_AO = [
+  {id:"ao1", track:"International", school:"AHSS - Queen's Business School", programme:"Business Analytics MSC", ao:"John Officer", ielts:"6.5 (5.5)", deposit:"Yes", amount:"£1000", depositdate:"15th August"},
+  {id:"ao2", track:"International", school:"AHSS - Queen's Business School", programme:"MBA", ao:"Jane Officer", ielts:"6.5 (6.0)", deposit:"Yes", amount:"£1000", depositdate:"31st August"},
+  {id:"ao3", track:"International", school:"EPS - EEECS", programme:"Computer Science MSC", ao:"Alan Officer", ielts:"6.0 (5.5)", deposit:"No", amount:"", depositdate:""},
+  {id:"ao4", track:"GIFT", school:"AHSS - Queen's Business School", programme:"Business Analytics MSC", ao:"GIFT Team", ielts:"6.5 (5.5)", deposit:"Yes", amount:"£1000", depositdate:"15th August"}
+];
+
+/* =========================================================
+   SEED APPLICANTS
+   ========================================================= */
+const SEED_APPLICANTS = [
+  {id:"app1", appid:"PGADM-10029312", name:"Aarav Sharma", residency:"OVER", nationality:"India", school:"AHSS - Queen's Business School", course:"Business Analytics MSC", submitted:"2026-07-10", admitterm:"2026-09-21", decision:"CO", dateactioned:"2026-07-15", ao:"John Officer", ielts:"6.5 (5.5)", deposit:"Yes (£1000)", notes:""},
+  {id:"app2", appid:"PGADM-10029455", name:"Meera Patel", residency:"OVER", nationality:"India", school:"EPS - EEECS", course:"Computer Science MSC", submitted:"2026-07-18", admitterm:"2026-09-21", decision:"UO", dateactioned:"2026-07-20", ao:"Alan Officer", ielts:"6.0 (5.5)", deposit:"No", notes:""},
+  {id:"app3", appid:"PGADM-10030112", name:"Chen Wei", residency:"GIFT", nationality:"China", school:"AHSS - Queen's Business School", course:"Business Analytics MSC", submitted:"2026-08-01", admitterm:"2026-09-21", decision:"Waitlist", dateactioned:"2026-08-05", ao:"GIFT Team", ielts:"6.5 (5.5)", deposit:"Yes (£1000)", notes:""}
+];
+
+/* =========================================================
+   SEED WAITLIST
+   ========================================================= */
+const SEED_WAITLIST = [
+  {id:"wl1", appid:"PGADM-10030112", name:"Chen Wei", schoolao:"Jane Officer", officer:"JO", emailsent:"Yes", responded:"No", issued:"No", finalstatus:"", a1date:getTodayStr(), a1sent:"Yes", a2date:addDaysStr(getTodayStr(),7), a2sent:"No", a3date:addDaysStr(getTodayStr(),14), a3sent:"No", notes:"Awaiting capacity review"}
+];
+
+/* =========================================================
+   STATE MANAGEMENT
+   ========================================================= */
+let store = {
+  applicants: [],
+  waitlist: [],
+  referrals: [],
+  aoref: []
+};
+
+function loadStore(){
+  const saved = localStorage.getItem("qub_crm_data");
+  if(saved){
+    try {
+      store = JSON.parse(saved);
+    } catch(e) {
+      initSeed();
     }
-  </script>
+  } else {
+    initSeed();
+  }
+  if(!store.applicants) store.applicants = [];
+  if(!store.waitlist) store.waitlist = [];
+  if(!store.referrals) store.referrals = [];
+  if(!store.aoref) store.aoref = [];
+}
+
+function saveStore(){
+  localStorage.setItem("qub_crm_data", JSON.stringify(store));
+}
+
+function initSeed(){
+  store = {
+    applicants: [...SEED_APPLICANTS],
+    waitlist: [...SEED_WAITLIST],
+    referrals: [],
+    aoref: [...SEED_AO]
+  };
+  saveStore();
+}
+
+/* =========================================================
+   HELPER UTILS
+   ========================================================= */
+function getTodayStr(){
+  return new Date().toISOString().split('T')[0];
+}
+
+function addDaysStr(dateStr, days){
+  if(!dateStr) return "";
+  const d = new Date(dateStr);
+  if(isNaN(d.getTime())) return "";
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('active');
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('active');
+}
+
+/* =========================================================
+   NAVIGATION & UI SETUP
+   ========================================================= */
+document.addEventListener("DOMContentLoaded", ()=>{
+  loadStore();
+  setupLogo();
+  setupNavigation();
+  setupFilters();
+  renderAll();
+
+  document.getElementById('todayDateLabel').innerText = `(${getTodayStr()})`;
+});
+
+function setupLogo(){
+  if(CUSTOM_LOGO_DATA_URL && CUSTOM_LOGO_DATA_URL.startsWith("data:image")){
+    const img = document.getElementById("brandMarkImg");
+    const txt = document.getElementById("brandMarkText");
+    const mark = document.getElementById("brandMark");
+    img.src = CUSTOM_LOGO_DATA_URL;
+    img.style.display = "block";
+    txt.style.display = "none";
+    mark.classList.add("has-logo");
+  }
+}
+
+function setupNavigation(){
+  const items = document.querySelectorAll("#nav .nav-item");
+  items.forEach(item => {
+    item.addEventListener("click", ()=>{
+      items.forEach(i => i.classList.remove("active"));
+      item.classList.add("active");
+      const target = item.getAttribute("data-view");
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${target}`).classList.add("active");
+    });
+  });
+}
+
+function setupFilters(){
+  document.getElementById("pipelineSearch").addEventListener("input", renderPipeline);
+  document.getElementById("filterDecision").addEventListener("change", renderPipeline);
+  document.getElementById("filterResidency").addEventListener("change", renderPipeline);
+  document.getElementById("filterSchool").addEventListener("change", renderPipeline);
+  document.getElementById("aoSearch").addEventListener("input", renderAoTable);
+  document.getElementById("aoTrackFilter").addEventListener("change", renderAoTable);
+}
+
+function renderAll(){
+  populateDropdowns();
+  renderDashboard();
+  renderPipeline();
+  renderWaitlist();
+  renderReferrals();
+  renderAoTable();
+  renderDepositTable();
+}
+
+/* =========================================================
+   DROPDOWN POPULATION
+   ========================================================= */
+function populateDropdowns(){
+  const schools = [...new Set(store.aoref.map(a => a.school).filter(Boolean))].sort();
+  
+  // Pipeline School Filter
+  const fSchool = document.getElementById("filterSchool");
+  const currentFS = fSchool.value;
+  fSchool.innerHTML = '<option value="">All schools</option>' + schools.map(s => `<option value="${s}">${s}</option>`).join('');
+  fSchool.value = currentFS;
+
+  // Pipeline Decision Filter
+  const decisions = ["New / Not decided", "CO", "UO", "Doubt", "Reject", "Refer to School", "Waitlist", "On Hold (Appli)", "Refer (PC)", "Refer (ENIC)", "Refusal", "Academic Prog", "Withdrawal"];
+  const fDec = document.getElementById("filterDecision");
+  const currentFD = fDec.value;
+  fDec.innerHTML = '<option value="">All decisions</option>' + decisions.map(d => `<option value="${d}">${d}</option>`).join('');
+  fDec.value = currentFD;
+
+  // Bulk School Dropdown
+  const bSchool = document.getElementById("bulk_school");
+  bSchool.innerHTML = schools.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+
+/* =========================================================
+   DASHBOARD VIEW
+   ========================================================= */
+function renderDashboard(){
+  // Stat Grid
+  const total = store.applicants.length;
+  const coCount = store.applicants.filter(a => a.decision === 'CO').length;
+  const uoCount = store.applicants.filter(a => a.decision === 'UO').length;
+  const wlCount = store.applicants.filter(a => a.decision === 'Waitlist').length;
+  const refCount = store.applicants.filter(a => a.decision === 'Refer to School').length;
+
+  document.getElementById("statGrid").innerHTML = `
+    <div class="stat-card accent">
+      <div class="label">Total Applicants</div>
+      <div class="value">${total}</div>
+      <div class="delta">In local database</div>
+    </div>
+    <div class="stat-card good">
+      <div class="label">Conditional Offers (CO)</div>
+      <div class="value">${coCount}</div>
+      <div class="delta">${total ? Math.round((coCount/total)*100) : 0}% of total</div>
+    </div>
+    <div class="stat-card good">
+      <div class="label">Unconditional (UO)</div>
+      <div class="value">${uoCount}</div>
+      <div class="delta">${total ? Math.round((uoCount/total)*100) : 0}% of total</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="label">Waitlisted</div>
+      <div class="value">${wlCount}</div>
+      <div class="delta">Pending school response</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Referred to School</div>
+      <div class="value">${refCount}</div>
+      <div class="delta">Out for decision</div>
+    </div>
+  `;
+
+  // Decision Breakdown Bars
+  const counts = {};
+  store.applicants.forEach(a => {
+    const d = a.decision || "New / Not decided";
+    counts[d] = (counts[d] || 0) + 1;
+  });
+
+  let barsHtml = '';
+  for(const [dec, count] of Object.entries(counts)){
+    const pct = total ? Math.round((count / total) * 100) : 0;
+    barsHtml += `
+      <div class="bar-row">
+        <div class="bl">${dec}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="bv">${count}</div>
+      </div>
+    `;
+  }
+  document.getElementById("decisionBars").innerHTML = barsHtml || '<div class="hint">No applicant data available.</div>';
+
+  // Needs Attention List
+  const today = getTodayStr();
+  let attn = [];
+
+  store.waitlist.forEach(w => {
+    if(w.finalstatus) return;
+    if((w.a1date === today && w.a1sent === 'No') ||
+       (w.a2date === today && w.a2sent === 'No') ||
+       (w.a3date === today && w.a3sent === 'No')){
+      attn.push({tag:"danger", desc:`Waitlist attempt due today for App ID: `, who:w.appid});
+    }
+  });
+
+  store.applicants.filter(a => !a.decision).forEach(a => {
+    attn.push({tag:"warn", desc:`New application pending decision for `, who:`${a.name} (${a.appid})`});
+  });
+
+  let attnHtml = attn.slice(0, 5).map(item => `
+    <div class="alert-row">
+      <span class="tag tag-${item.tag}">${item.tag === 'danger' ? 'Urgent' : 'Action'}</span>
+      <span class="desc">${item.desc} <span class="who">${item.who}</span></span>
+    </div>
+  `).join('');
+
+  document.getElementById("attentionList").innerHTML = attnHtml || '<div class="hint">No urgent items requiring attention.</div>';
+
+  // Today Waitlist
+  const todayWl = store.waitlist.filter(w => 
+    !w.finalstatus && (w.a1date === today || w.a2date === today || w.a3date === today)
+  );
+
+  if(todayWl.length === 0){
+    document.getElementById("todayWaitlist").innerHTML = '<div class="hint">No waitlist follow-ups scheduled for today.</div>';
+  } else {
+    document.getElementById("todayWaitlist").innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>App ID</th><th>Applicant</th><th>Attempt Due</th><th>Sent?</th><th></th></tr></thead>
+        <tbody>
+          ${todayWl.map(w => {
+            let attemptText = w.a1date === today ? "Attempt 1" : (w.a2date === today ? "Attempt 2" : "Attempt 3");
+            let sentVal = w.a1date === today ? w.a1sent : (w.a2date === today ? w.a2sent : w.a3sent);
+            return `<tr>
+              <td class="appid">${w.appid}</td>
+              <td>${w.name}</td>
+              <td>${attemptText}</td>
+              <td>${sentVal}</td>
+              <td><button class="btn btn-sm" onclick="showWaitlistModal('${w.id}')">Edit</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>
+    `;
+  }
+
+  // Monthly Chart
+  const months = {};
+  store.applicants.forEach(a => {
+    if(a.submitted){
+      const m = a.submitted.substring(0, 7);
+      months[m] = (months[m] || 0) + 1;
+    }
+  });
+
+  const sortedMonths = Object.keys(months).sort();
+  const maxVal = Math.max(...Object.values(months), 1);
+
+  if(sortedMonths.length === 0){
+    document.getElementById("monthChart").innerHTML = '<div class="hint">No submitted dates available to generate chart.</div>';
+  } else {
+    document.getElementById("monthChart").innerHTML = sortedMonths.map(m => {
+      const val = months[m];
+      const h = Math.round((val / maxVal) * 100);
+      return `
+        <div class="month-col">
+          <div class="mv">${val}</div>
+          <div class="month-bar" style="height:${h}%;"></div>
+          <div class="ml">${m}</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+/* =========================================================
+   APPLICANT PIPELINE VIEW
+   ========================================================= */
+function renderPipeline(){
+  const search = document.getElementById("pipelineSearch").value.toLowerCase();
+  const dec = document.getElementById("filterDecision").value;
+  const res = document.getElementById("filterResidency").value;
+  const sch = document.getElementById("filterSchool").value;
+
+  const filtered = store.applicants.filter(a => {
+    const matchSearch = !search || 
+      (a.name && a.name.toLowerCase().includes(search)) ||
+      (a.appid && a.appid.toLowerCase().includes(search)) ||
+      (a.course && a.course.toLowerCase().includes(search)) ||
+      (a.nationality && a.nationality.toLowerCase().includes(search));
+    
+    const matchDec = !dec || (dec === "New / Not decided" ? !a.decision : a.decision === dec);
+    const matchRes = !res || a.residency === res;
+    const matchSch = !sch || a.school === sch;
+
+    return matchSearch && matchDec && matchRes && matchSch;
+  });
+
+  document.getElementById("pipelineCount").innerText = filtered.length;
+
+  const tbody = document.getElementById("pipelineBody");
+  if(filtered.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="12">No applicants match the current filter criteria.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(a => `
+    <tr>
+      <td class="appid">${a.appid || ''}</td>
+      <td><b>${a.name || ''}</b></td>
+      <td>${a.residency || ''}</td>
+      <td>${a.nationality || ''}</td>
+      <td>${a.school || ''}</td>
+      <td>${a.course || ''}</td>
+      <td>${a.submitted || ''}</td>
+      <td>${a.admitterm || ''}</td>
+      <td><span class="badge badge-${(a.decision||'New').replace(/\s+/g,'')}">${a.decision || 'New'}</span></td>
+      <td>${a.dateactioned || ''}</td>
+      <td>${a.ao || ''}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-sm" onclick="showApplicantModal('${a.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteApplicant('${a.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function resetFilters(){
+  document.getElementById("pipelineSearch").value = "";
+  document.getElementById("filterDecision").value = "";
+  document.getElementById("filterResidency").value = "";
+  document.getElementById("filterSchool").value = "";
+  renderPipeline();
+}
+
+function showApplicantModal(id = null){
+  const title = document.getElementById("applicantModalTitle");
+  document.getElementById("app_editId").value = id || "";
+
+  // Populate Schools and Courses
+  const schoolSel = document.getElementById("app_school");
+  const schools = [...new Set(store.aoref.map(a => a.school).filter(Boolean))].sort();
+  schoolSel.innerHTML = '<option value="">Select school...</option>' + schools.map(s => `<option value="${s}">${s}</option>`).join('');
+
+  if(id){
+    const app = store.applicants.find(a => a.id === id);
+    if(app){
+      title.innerText = "Edit Applicant";
+      document.getElementById("app_appid").value = app.appid || "";
+      document.getElementById("app_name").value = app.name || "";
+      document.getElementById("app_residency").value = app.residency || "OVER";
+      document.getElementById("app_nationality").value = app.nationality || "";
+      document.getElementById("app_school").value = app.school || "";
+      onSchoolChange();
+      document.getElementById("app_course").value = app.course || "";
+      document.getElementById("app_submitted").value = app.submitted || "";
+      document.getElementById("app_admitterm").value = app.admitterm || "";
+      document.getElementById("app_decision").value = app.decision || "";
+      document.getElementById("app_dateactioned").value = app.dateactioned || "";
+      document.getElementById("app_ao").value = app.ao || "";
+      document.getElementById("app_ielts").value = app.ielts || "";
+      document.getElementById("app_deposit").value = app.deposit || "";
+      document.getElementById("app_notes").value = app.notes || "";
+    }
+  } else {
+    title.innerText = "New Applicant";
+    document.getElementById("app_appid").value = "";
+    document.getElementById("app_name").value = "";
+    document.getElementById("app_residency").value = "OVER";
+    document.getElementById("app_nationality").value = "";
+    document.getElementById("app_school").value = "";
+    document.getElementById("app_course").innerHTML = '<option value="">Select course...</option>';
+    document.getElementById("app_submitted").value = getTodayStr();
+    document.getElementById("app_admitterm").value = "";
+    document.getElementById("app_decision").value = "";
+    document.getElementById("app_dateactioned").value = "";
+    document.getElementById("app_ao").value = "";
+    document.getElementById("app_ielts").value = "";
+    document.getElementById("app_deposit").value = "";
+    document.getElementById("app_notes").value = "";
+  }
+  openModal("applicantModalBackdrop");
+}
+
+function onSchoolChange(){
+  const sch = document.getElementById("app_school").value;
+  const courseSel = document.getElementById("app_course");
+  const filteredAo = store.aoref.filter(a => a.school === sch);
+  const courses = [...new Set(filteredAo.map(a => a.programme).filter(Boolean))].sort();
+  courseSel.innerHTML = '<option value="">Select course...</option>' + courses.map(c => `<option value="${c}">${c}</option>`).join('');
+  onResidencyOrCourseChange();
+}
+
+function onResidencyOrCourseChange(){
+  const res = document.getElementById("app_residency").value;
+  const sch = document.getElementById("app_school").value;
+  const crs = document.getElementById("app_course").value;
+  const track = res === 'GIFT' ? 'GIFT' : 'International';
+
+  const match = store.aoref.find(a => a.track === track && a.school === sch && a.programme === crs);
+  if(match){
+    document.getElementById("app_ao").value = match.ao || "";
+    document.getElementById("app_ielts").value = match.ielts || "";
+    document.getElementById("app_deposit").value = match.deposit === 'Yes' ? `Yes (${match.amount||''})` : 'No';
+  }
+}
+
+function saveApplicant(){
+  const id = document.getElementById("app_editId").value;
+  const appData = {
+    id: id || 'app_' + Date.now(),
+    appid: document.getElementById("app_appid").value,
+    name: document.getElementById("app_name").value,
+    residency: document.getElementById("app_residency").value,
+    nationality: document.getElementById("app_nationality").value,
+    school: document.getElementById("app_school").value,
+    course: document.getElementById("app_course").value,
+    submitted: document.getElementById("app_submitted").value,
+    admitterm: document.getElementById("app_admitterm").value,
+    decision: document.getElementById("app_decision").value,
+    dateactioned: document.getElementById("app_dateactioned").value,
+    ao: document.getElementById("app_ao").value,
+    ielts: document.getElementById("app_ielts").value,
+    deposit: document.getElementById("app_deposit").value,
+    notes: document.getElementById("app_notes").value
+  };
+
+  if(!appData.appid || !appData.name){
+    alert("Please provide both App ID and Applicant Name.");
+    return;
+  }
+
+  if(id){
+    const index = store.applicants.findIndex(a => a.id === id);
+    if(index !== -1) store.applicants[index] = appData;
+  } else {
+    store.applicants.push(appData);
+  }
+
+  saveStore();
+  closeModal("applicantModalBackdrop");
+  renderAll();
+  showToast("Applicant record saved successfully.");
+}
+
+function deleteApplicant(id){
+  if(confirm("Are you sure you want to delete this applicant?")){
+    store.applicants = store.applicants.filter(a => a.id !== id);
+    saveStore();
+    renderAll();
+    showToast("Applicant deleted.");
+  }
+}
+
+/* =========================================================
+   WAITLIST VIEW
+   ========================================================= */
+function renderWaitlist(){
+  const tbody = document.getElementById("waitlistBody");
+  if(store.waitlist.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No waitlist entries found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = store.waitlist.map(w => `
+    <tr>
+      <td class="appid"><b>${w.appid}</b><br><span style="color:var(--text-dim);font-size:11px;">${w.name}</span></td>
+      <td>${w.a1date || '-'}<br><span style="font-size:10.5px;color:var(--text-faint);">Sent: ${w.a1sent}</span></td>
+      <td>${w.a2date || '-'}<br><span style="font-size:10.5px;color:var(--text-faint);">Sent: ${w.a2sent}</span></td>
+      <td>${w.a3date || '-'}<br><span style="font-size:10.5px;color:var(--text-faint);">Sent: ${w.a3sent}</span></td>
+      <td><span class="badge badge-${(w.finalstatus||'Waitlist').replace(/\s+/g,'')}">${w.finalstatus || 'Pending'}</span></td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-sm" onclick="showWaitlistModal('${w.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteWaitlist('${w.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showWaitlistModal(id = null){
+  document.getElementById("wl_editId").value = id || "";
+  const title = document.getElementById("waitlistModalTitle");
+
+  if(id){
+    const w = store.waitlist.find(x => x.id === id);
+    if(w){
+      title.innerText = "Edit Waitlist Entry";
+      document.getElementById("wl_appid").value = w.appid || "";
+      document.getElementById("wl_name").value = w.name || "";
+      document.getElementById("wl_schoolao").value = w.schoolao || "";
+      document.getElementById("wl_officer").value = w.officer || "";
+      document.getElementById("wl_emailsent").value = w.emailsent || "No";
+      document.getElementById("wl_responded").value = w.responded || "No";
+      document.getElementById("wl_issued").value = w.issued || "No";
+      document.getElementById("wl_finalstatus").value = w.finalstatus || "";
+      document.getElementById("wl_a1date").value = w.a1date || "";
+      document.getElementById("wl_a1sent").value = w.a1sent || "No";
+      document.getElementById("wl_a2date").value = w.a2date || "";
+      document.getElementById("wl_a2sent").value = w.a2sent || "No";
+      document.getElementById("wl_a3date").value = w.a3date || "";
+      document.getElementById("wl_a3sent").value = w.a3sent || "No";
+      document.getElementById("wl_notes").value = w.notes || "";
+    }
+  } else {
+    title.innerText = "New Waitlist Entry";
+    document.getElementById("wl_appid").value = "";
+    document.getElementById("wl_name").value = "";
+    document.getElementById("wl_schoolao").value = "";
+    document.getElementById("wl_officer").value = "";
+    document.getElementById("wl_emailsent").value = "No";
+    document.getElementById("wl_responded").value = "No";
+    document.getElementById("wl_issued").value = "No";
+    document.getElementById("wl_finalstatus").value = "";
+    document.getElementById("wl_a1date").value = getTodayStr();
+    document.getElementById("wl_a1sent").value = "Yes";
+    autoCalcWaitlistAttempts();
+    document.getElementById("wl_a2sent").value = "No";
+    document.getElementById("wl_a3sent").value = "No";
+    document.getElementById("wl_notes").value = "";
+  }
+  openModal("waitlistModalBackdrop");
+}
+
+function autoCalcWaitlistAttempts(){
+  const a1 = document.getElementById("wl_a1date").value;
+  if(a1){
+    document.getElementById("wl_a2date").value = addDaysStr(a1, 7);
+    document.getElementById("wl_a3date").value = addDaysStr(a1, 14);
+  }
+}
+
+function saveWaitlist(){
+  const id = document.getElementById("wl_editId").value;
+  const wlData = {
+    id: id || 'wl_' + Date.now(),
+    appid: document.getElementById("wl_appid").value,
+    name: document.getElementById("wl_name").value,
+    schoolao: document.getElementById("wl_schoolao").value,
+    officer: document.getElementById("wl_officer").value,
+    emailsent: document.getElementById("wl_emailsent").value,
+    responded: document.getElementById("wl_responded").value,
+    issued: document.getElementById("wl_issued").value,
+    finalstatus: document.getElementById("wl_finalstatus").value,
+    a1date: document.getElementById("wl_a1date").value,
+    a1sent: document.getElementById("wl_a1sent").value,
+    a2date: document.getElementById("wl_a2date").value,
+    a2sent: document.getElementById("wl_a2sent").value,
+    a3date: document.getElementById("wl_a3date").value,
+    a3sent: document.getElementById("wl_a3sent").value,
+    notes: document.getElementById("wl_notes").value
+  };
+
+  if(!wlData.appid){
+    alert("Please provide an App ID.");
+    return;
+  }
+
+  if(id){
+    const index = store.waitlist.findIndex(w => w.id === id);
+    if(index !== -1) store.waitlist[index] = wlData;
+  } else {
+    store.waitlist.push(wlData);
+  }
+
+  saveStore();
+  closeModal("waitlistModalBackdrop");
+  renderAll();
+  showToast("Waitlist record saved.");
+}
+
+function deleteWaitlist(id){
+  if(confirm("Are you sure you want to delete this waitlist entry?")){
+    store.waitlist = store.waitlist.filter(w => w.id !== id);
+    saveStore();
+    renderAll();
+    showToast("Waitlist entry deleted.");
+  }
+}
+
+/* =========================================================
+   REFER TO SCHOOL VIEW
+   ========================================================= */
+function renderReferrals(){
+  const tbody = document.getElementById("referralsBody");
+  if(store.referrals.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No referral records found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = store.referrals.map(r => `
+    <tr>
+      <td class="appid">${r.appid}</td>
+      <td><b>${r.name}</b></td>
+      <td>${r.schoolao || ''}</td>
+      <td>${r.officer || ''}</td>
+      <td>${r.emailsent}</td>
+      <td>${r.responded}</td>
+      <td>${r.issued}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-sm" onclick="showReferralModal('${r.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteReferral('${r.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showReferralModal(id = null){
+  document.getElementById("ref_editId").value = id || "";
+  const title = document.getElementById("referralModalTitle");
+
+  if(id){
+    const r = store.referrals.find(x => x.id === id);
+    if(r){
+      title.innerText = "Edit Referral";
+      document.getElementById("ref_appid").value = r.appid || "";
+      document.getElementById("ref_name").value = r.name || "";
+      document.getElementById("ref_schoolao").value = r.schoolao || "";
+      document.getElementById("ref_officer").value = r.officer || "";
+      document.getElementById("ref_emailsent").value = r.emailsent || "No";
+      document.getElementById("ref_responded").value = r.responded || "No";
+      document.getElementById("ref_issued").value = r.issued || "No";
+      document.getElementById("ref_finalstatus").value = r.finalstatus || "";
+      document.getElementById("ref_a1date").value = r.a1date || "";
+      document.getElementById("ref_a1sent").value = r.a1sent || "No";
+      document.getElementById("ref_a2date").value = r.a2date || "";
+      document.getElementById("ref_a2sent").value = r.a2sent || "No";
+      document.getElementById("ref_a3date").value = r.a3date || "";
+      document.getElementById("ref_a3sent").value = r.a3sent || "No";
+      document.getElementById("ref_notes").value = r.notes || "";
+    }
+  } else {
+    title.innerText = "New Referral";
+    document.getElementById("ref_appid").value = "";
+    document.getElementById("ref_name").value = "";
+    document.getElementById("ref_schoolao").value = "";
+    document.getElementById("ref_officer").value = "";
+    document.getElementById("ref_emailsent").value = "No";
+    document.getElementById("ref_responded").value = "No";
+    document.getElementById("ref_issued").value = "No";
+    document.getElementById("ref_finalstatus").value = "";
+    document.getElementById("ref_a1date").value = getTodayStr();
+    document.getElementById("ref_a1sent").value = "Yes";
+    document.getElementById("ref_a2date").value = "";
+    document.getElementById("ref_a2sent").value = "No";
+    document.getElementById("ref_a3date").value = "";
+    document.getElementById("ref_a3sent").value = "No";
+    document.getElementById("ref_notes").value = "";
+  }
+  openModal("referralModalBackdrop");
+}
+
+function saveReferral(){
+  const id = document.getElementById("ref_editId").value;
+  const refData = {
+    id: id || 'ref_' + Date.now(),
+    appid: document.getElementById("ref_appid").value,
+    name: document.getElementById("ref_name").value,
+    schoolao: document.getElementById("ref_schoolao").value,
+    officer: document.getElementById("ref_officer").value,
+    emailsent: document.getElementById("ref_emailsent").value,
+    responded: document.getElementById("ref_responded").value,
+    issued: document.getElementById("ref_issued").value,
+    finalstatus: document.getElementById("ref_finalstatus").value,
+    a1date: document.getElementById("ref_a1date").value,
+    a1sent: document.getElementById("ref_a1sent").value,
+    a2date: document.getElementById("ref_a2date").value,
+    a2sent: document.getElementById("ref_a2sent").value,
+    a3date: document.getElementById("ref_a3date").value,
+    a3sent: document.getElementById("ref_a3sent").value,
+    notes: document.getElementById("ref_notes").value
+  };
+
+  if(!refData.appid){
+    alert("Please provide an App ID.");
+    return;
+  }
+
+  if(id){
+    const index = store.referrals.findIndex(r => r.id === id);
+    if(index !== -1) store.referrals[index] = refData;
+  } else {
+    store.referrals.push(refData);
+  }
+
+  saveStore();
+  closeModal("referralModalBackdrop");
+  renderAll();
+  showToast("Referral record saved.");
+}
+
+function deleteReferral(id){
+  if(confirm("Are you sure you want to delete this referral entry?")){
+    store.referrals = store.referrals.filter(r => r.id !== id);
+    saveStore();
+    renderAll();
+    showToast("Referral entry deleted.");
+  }
+}
+
+/* =========================================================
+   OFFER NOTE BUILDER VIEW
+   ========================================================= */
+let currentNoteType = "international";
+
+function setNoteType(type){
+  currentNoteType = type;
+  document.querySelectorAll(".pill-tab").forEach(tab => {
+    tab.classList.toggle("active", tab.getAttribute("data-notetype") === type);
+  });
+  generateOfferNote();
+}
+
+function generateOfferNote(){
+  const crs = document.getElementById("note_course").value || "[Course]";
+  const ctry = document.getElementById("note_country").value || "[Country]";
+  const cit = document.getElementById("note_citizenship").value;
+  const engReq = document.getElementById("note_english_req").value || "6.5 (5.5)";
+  const engStatus = document.getElementById("note_english").value;
+  const acadStatus = document.getElementById("note_academic").value;
+  const acadDetail = document.getElementById("note_academic_detail").value;
+  const trans = document.getElementById("note_transcripts").value;
+  const degCert = document.getElementById("note_degreecert").value;
+  const depReq = document.getElementById("note_deposit").value;
+  const depText = document.getElementById("note_deposit_text").value || "Deposit required as per university guidelines";
+
+  let lines = [];
+  lines.push(`APPLICATION TYPE: ${currentNoteType.toUpperCase()}`);
+  lines.push(`PROGRAMME: ${crs}`);
+  lines.push(`DOMICILE / COUNTRY OF QUALIFICATION: ${ctry}`);
+  lines.push(`PASSPORT / CITIZENSHIP DOC: ${cit}`);
+  lines.push(`----------------------------------------`);
+  lines.push(`ENGLISH REQUIREMENT: ${engReq}`);
+  lines.push(`ENGLISH STATUS: ${engStatus}`);
+  lines.push(`ACADEMIC STATUS: ${acadStatus}`);
+  
+  if(acadStatus === 'Pursuing' && acadDetail){
+    lines.push(`ACADEMIC CONDITION: ${acadDetail}`);
+  }
+  
+  lines.push(`TRANSCRIPTS: ${trans}`);
+  lines.push(`DEGREE CERTIFICATE: ${degCert}`);
+  lines.push(`DEPOSIT REQUIRED: ${depReq}`);
+  if(depReq === 'Yes'){
+    lines.push(`DEPOSIT CONDITION: ${depText}`);
+  }
+  lines.push(`----------------------------------------`);
+  lines.push(`RECOMMENDATION: ${acadStatus === 'Completed' && engStatus === 'Met' ? 'UNCONDITIONAL OFFER (UO)' : 'CONDITIONAL OFFER (CO)'}`);
+
+  document.getElementById("noteOutput").innerText = lines.join('\n');
+}
+
+function copyNoteOutput(){
+  const text = document.getElementById("noteOutput").innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    showToast("Offer note copied to clipboard.");
+  });
+}
+
+/* =========================================================
+   ENGLISH CHECKER VIEW
+   ========================================================= */
+function checkEnglish(){
+  const tier = document.getElementById("eng_tier").value;
+  const test = document.getElementById("eng_test").value;
+  const overall = parseFloat(document.getElementById("eng_overall").value);
+  const band = parseFloat(document.getElementById("eng_band").value);
+
+  const resDiv = document.getElementById("eng_result");
+
+  if(isNaN(overall)){
+    resDiv.innerHTML = '<span style="color:var(--red);">Please enter a valid numeric overall score.</span>';
+    return;
+  }
+
+  let reqOverall = 6.5, reqBand = 5.5;
+  if(tier === '6.0-5.5'){ reqOverall = 6.0; reqBand = 5.5; }
+  if(tier === '6.5-6.0'){ reqOverall = 6.5; reqBand = 6.0; }
+
+  if(test === 'IELTS'){
+    if(overall >= reqOverall && (isNaN(band) || band >= reqBand)){
+      resDiv.innerHTML = `<span style="color:var(--green);font-weight:bold;">MET:</span> Score of ${overall} (lowest band: ${band||'N/A'}) meets or exceeds tier requirement ${tier}.`;
+    } else {
+      resDiv.innerHTML = `<span style="color:var(--red);font-weight:bold;">NOT MET:</span> Score of ${overall} (lowest band: ${band||'N/A'}) does not satisfy tier requirement ${tier}.`;
+    }
+  } else {
+    resDiv.innerHTML = `<span style="color:var(--amber);font-weight:bold;">INDICATIVE CHECK:</span> Please cross-verify non-IELTS score (${test}: Overall ${overall}, Band ${band||'N/A'}) against official QUB equivalency table for tier ${tier}.`;
+  }
+}
+
+/* =========================================================
+   AO / COURSE REFERENCE VIEW
+   ========================================================= */
+function renderAoTable(){
+  const search = document.getElementById("aoSearch").value.toLowerCase();
+  const track = document.getElementById("aoTrackFilter").value;
+
+  const filtered = store.aoref.filter(a => {
+    const matchSearch = !search ||
+      (a.school && a.school.toLowerCase().includes(search)) ||
+      (a.programme && a.programme.toLowerCase().includes(search)) ||
+      (a.ao && a.ao.toLowerCase().includes(search));
+    const matchTrack = !track || a.track === track;
+    return matchSearch && matchTrack;
+  });
+
+  const tbody = document.getElementById("aoBody");
+  if(filtered.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="9">No reference rows found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(a => `
+    <tr>
+      <td>${a.track}</td>
+      <td><b>${a.school}</b></td>
+      <td>${a.programme}</td>
+      <td>${a.ao}</td>
+      <td>${a.ielts}</td>
+      <td>${a.deposit}</td>
+      <td>${a.amount || '-'}</td>
+      <td>${a.depositdate || '-'}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-sm" onclick="showAoModal('${a.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAoRow('${a.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showAoModal(id = null){
+  document.getElementById("ao_editId").value = id || "";
+
+  if(id){
+    const a = store.aoref.find(x => x.id === id);
+    if(a){
+      document.getElementById("ao_track").value = a.track || "International";
+      document.getElementById("ao_school").value = a.school || "";
+      document.getElementById("ao_programme").value = a.programme || "";
+      document.getElementById("ao_ao").value = a.ao || "";
+      document.getElementById("ao_ielts").value = a.ielts || "";
+      document.getElementById("ao_deposit").value = a.deposit || "No";
+      document.getElementById("ao_amount").value = a.amount || "";
+      document.getElementById("ao_depositdate").value = a.depositdate || "";
+    }
+  } else {
+    document.getElementById("ao_track").value = "International";
+    document.getElementById("ao_school").value = "";
+    document.getElementById("ao_programme").value = "";
+    document.getElementById("ao_ao").value = "";
+    document.getElementById("ao_ielts").value = "";
+    document.getElementById("ao_deposit").value = "No";
+    document.getElementById("ao_amount").value = "";
+    document.getElementById("ao_depositdate").value = "";
+  }
+  openModal("aoModalBackdrop");
+}
+
+function saveAoRow(){
+  const id = document.getElementById("ao_editId").value;
+  const aoData = {
+    id: id || 'ao_' + Date.now(),
+    track: document.getElementById("ao_track").value,
+    school: document.getElementById("ao_school").value,
+    programme: document.getElementById("ao_programme").value,
+    ao: document.getElementById("ao_ao").value,
+    ielts: document.getElementById("ao_ielts").value,
+    deposit: document.getElementById("ao_deposit").value,
+    amount: document.getElementById("ao_amount").value,
+    depositdate: document.getElementById("ao_depositdate").value
+  };
+
+  if(!aoData.school || !aoData.programme){
+    alert("Please specify both School and Programme.");
+    return;
+  }
+
+  if(id){
+    const index = store.aoref.findIndex(a => a.id === id);
+    if(index !== -1) store.aoref[index] = aoData;
+  } else {
+    store.aoref.push(aoData);
+  }
+
+  saveStore();
+  closeModal("aoModalBackdrop");
+  renderAll();
+  showToast("Reference row saved.");
+}
+
+function deleteAoRow(id){
+  if(confirm("Are you sure you want to delete this reference row?")){
+    store.aoref = store.aoref.filter(a => a.id !== id);
+    saveStore();
+    renderAll();
+    showToast("Reference row deleted.");
+  }
+}
+
+function applyBulkDeposit(){
+  const track = document.getElementById("bulk_track").value;
+  const school = document.getElementById("bulk_school").value;
+  const dep = document.getElementById("bulk_deposit").value;
+  const amt = document.getElementById("bulk_amount").value;
+  const dateText = document.getElementById("bulk_depositdate").value;
+
+  if(!school){
+    alert("Please select a school.");
+    return;
+  }
+
+  let count = 0;
+  store.aoref.forEach(a => {
+    if(a.track === track && a.school === school){
+      a.deposit = dep;
+      a.amount = amt;
+      a.depositdate = dateText;
+      count++;
+    }
+  });
+
+  saveStore();
+  renderAll();
+  document.getElementById("bulkDepositResult").innerText = `Updated ${count} course(s) under ${school} (${track}).`;
+  showToast(`Bulk deposit updated for ${count} courses.`);
+}
+
+/* =========================================================
+   DEPOSIT DEADLINES VIEW
+   ========================================================= */
+function renderDepositTable(){
+  const tbody = document.getElementById("depositBody");
+  tbody.innerHTML = DEPOSIT_SCHEDULE.map(s => `
+    <tr>
+      <td>${s.start} to ${s.end}</td>
+      <td><b>${s.deadline}</b></td>
+    </tr>
+  `).join('');
+}
+
+function lookupDeposit(){
+  const val = document.getElementById("deposit_date").value;
+  const res = document.getElementById("deposit_result");
+
+  if(!val){
+    res.innerHTML = '<span style="color:var(--red);">Please select an offer date.</span>';
+    return;
+  }
+
+  const match = DEPOSIT_SCHEDULE.find(s => val >= s.start && val <= s.end);
+  if(match){
+    res.innerHTML = `<span style="color:var(--green);font-weight:bold;">Deadline:</span> For an offer issued on <b>${val}</b>, the deposit deadline is <b>${match.deadline}</b>.`;
+  } else {
+    res.innerHTML = `<span style="color:var(--amber);">No deadline mapping found for the selected date within the current schedule.</span>`;
+  }
+}
+
+/* =========================================================
+   IMPORT / EXPORT VIEW
+   ========================================================= */
+function parseCSV(text) {
+  const lines = text.split(/\r\n|\n/);
+  const result = [];
+  for (let line of lines) {
+    if (!line.trim()) continue;
+    let row = [];
+    let inQuotes = false;
+    let current = '';
+    for (let i = 0; i < line.length; i++) {
+      let char = line[i];
+      if (char === '"') {
+        inQuotes = !inQuotes;
+      } else if (char === ',' && !inQuotes) {
+        row.push(current.trim().replace(/^"|"$/g, ''));
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+    row.push(current.trim().replace(/^"|"$/g, ''));
+    result.push(row);
+  }
+  return result;
+}
+
+function importCsv(){
+  const fileInput = document.getElementById("csvImportInput");
+  const resDiv = document.getElementById("importResult");
+
+  if(!fileInput.files || fileInput.files.length === 0){
+    alert("Please select a CSV file first.");
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    const text = e.target.result;
+    const rows = parseCSV(text);
+
+    if(rows.length < 2){
+      resDiv.innerText = "CSV file appears empty or missing headers.";
+      return;
+    }
+
+    const headers = rows[0].map(h => h.toLowerCase());
+    
+    // Find Column Indices
+    const getIdx = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+    const idxAo = getIdx(["ao", "officer"]);
+    const idxAppId = getIdx(["app id", "appid", "id"]);
+    const idxName = getIdx(["applicant", "name"]);
+    const idxRes = getIdx(["residency", "res"]);
+    const idxNat = getIdx(["nationality", "nat"]);
+    const idxSch = getIdx(["school", "qub school"]);
+    const idxCrs = getIdx(["course", "programme"]);
+    const idxSub = getIdx(["submitted", "submit date"]);
+    const idxTerm = getIdx(["term", "admit"]);
+    const idxDec = getIdx(["decision", "status"]);
+    const idxAct = getIdx(["actioned", "date actioned"]);
+
+    let count = 0;
+    for(let i = 1; i < rows.length; i++){
+      const r = rows[i];
+      if(r.length < 2) continue;
+
+      const newApp = {
+        id: 'app_' + Date.now() + '_' + i,
+        appid: idxAppId !== -1 ? r[idxAppId] : `PGADM-${Math.floor(10000000 + Math.random()*90000000)}`,
+        name: idxName !== -1 ? r[idxName] : 'Unknown Applicant',
+        residency: idxRes !== -1 ? (r[idxRes].toUpperCase().includes('GIFT') ? 'GIFT' : 'OVER') : 'OVER',
+        nationality: idxNat !== -1 ? r[idxNat] : '',
+        school: idxSch !== -1 ? r[idxSch] : '',
+        course: idxCrs !== -1 ? r[idxCrs] : '',
+        submitted: idxSub !== -1 ? r[idxSub] : getTodayStr(),
+        admitterm: idxTerm !== -1 ? r[idxTerm] : '',
+        decision: idxDec !== -1 ? r[idxDec] : '',
+        dateactioned: idxAct !== -1 ? r[idxAct] : '',
+        ao: idxAo !== -1 ? r[idxAo] : '',
+        ielts: '',
+        deposit: '',
+        notes: 'Imported via CSV'
+      };
+
+      store.applicants.push(newApp);
+      count++;
+    }
+
+    saveStore();
+    renderAll();
+    resDiv.innerText = `Successfully imported ${count} applicant record(s).`;
+    showToast(`Imported ${count} applicants.`);
+  };
+
+  reader.readAsText(file);
+}
+
+function downloadFile(content, filename, contentType){
+  const blob = new Blob([content], {type: contentType});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportApplicantsCsv(){
+  if(store.applicants.length === 0){
+    alert("No applicant data to export.");
+    return;
+  }
+
+  const headers = ["App ID", "Applicant", "Residency", "Nationality", "School", "Course", "Submitted Date", "Admit Term", "Decision", "Date Actioned", "Support AO", "IELTS", "Deposit", "Notes"];
+  const rows = store.applicants.map(a => [
+    `"${a.appid || ''}"`,
+    `"${a.name || ''}"`,
+    `"${a.residency || ''}"`,
+    `"${a.nationality || ''}"`,
+    `"${a.school || ''}"`,
+    `"${a.course || ''}"`,
+    `"${a.submitted || ''}"`,
+    `"${a.admitterm || ''}"`,
+    `"${a.decision || ''}"`,
+    `"${a.dateactioned || ''}"`,
+    `"${a.ao || ''}"`,
+    `"${a.ielts || ''}"`,
+    `"${a.deposit || ''}"`,
+    `"${(a.notes || '').replace(/"/g, '""')}"`
+  ]);
+
+  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  downloadFile(csvContent, `qub_applicants_${getTodayStr()}.csv`, 'text/csv');
+}
+
+function exportWaitlistCsv(){
+  if(store.waitlist.length === 0){
+    alert("No waitlist data to export.");
+    return;
+  }
+
+  const headers = ["App ID", "Applicant Name", "School AO", "Officer", "Email Sent", "Responded", "Issued", "Final Status", "Attempt 1 Date", "Attempt 1 Sent", "Attempt 2 Date", "Attempt 2 Sent", "Attempt 3 Date", "Attempt 3 Sent", "Notes"];
+  const rows = store.waitlist.map(w => [
+    `"${w.appid || ''}"`,
+    `"${w.name || ''}"`,
+    `"${w.schoolao || ''}"`,
+    `"${w.officer || ''}"`,
+    `"${w.emailsent || ''}"`,
+    `"${w.responded || ''}"`,
+    `"${w.issued || ''}"`,
+    `"${w.finalstatus || ''}"`,
+    `"${w.a1date || ''}"`,
+    `"${w.a1sent || ''}"`,
+    `"${w.a2date || ''}"`,
+    `"${w.a2sent || ''}"`,
+    `"${w.a3date || ''}"`,
+    `"${w.a3sent || ''}"`,
+    `"${(w.notes || '').replace(/"/g, '""')}"`
+  ]);
+
+  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  downloadFile(csvContent, `qub_waitlist_${getTodayStr()}.csv`, 'text/csv');
+}
+
+function exportJsonBackup(){
+  const jsonStr = JSON.stringify(store, null, 2);
+  downloadFile(jsonStr, `qub_crm_backup_${getTodayStr()}.json`, 'application/json');
+}
+
+function restoreJsonBackup(){
+  const fileInput = document.getElementById("jsonImportInput");
+  const confirmed = document.getElementById("restoreConfirmCheck").checked;
+
+  if(!confirmed){
+    alert("Please check the confirmation box acknowledging data overwrite.");
+    return;
+  }
+
+  if(!fileInput.files || fileInput.files.length === 0){
+    alert("Please select a JSON backup file.");
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+    try {
+      const data = JSON.parse(e.target.result);
+      if(data.applicants || data.waitlist || data.aoref){
+        store = data;
+        saveStore();
+        renderAll();
+        showToast("System state successfully restored from JSON backup.");
+      } else {
+        alert("Invalid JSON structure.");
+      }
+    } catch(err) {
+      alert("Error parsing JSON file.");
+    }
+  };
+
+  reader.readAsText(file);
+}
+</script>
 </body>
 </html>
