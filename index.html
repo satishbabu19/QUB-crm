@@ -490,10 +490,92 @@ html, body {
 .detail-row .v { text-align: right; font-weight: 500; }
 .detail-title { font-size: 19px; font-weight: 700; margin: 4px 0 14px; }
 
-/* ============ Responsive: wider viewports ============ */
-@media (min-width: 640px) {
+/* ============ Responsive: narrow / phone-width fallback ============ */
+@media (min-width: 640px) and (max-width: 879px) {
   #main-app { max-width: 480px; margin: 0 auto; border-left: 1px solid var(--separator); border-right: 1px solid var(--separator); }
   #app { display: flex; justify-content: center; background: #050505; }
+}
+
+/* ============ Landscape / desktop layout: sidebar nav ============ */
+@media (min-width: 880px) {
+  #app { background: #000; }
+  #main-app {
+    max-width: none;
+    margin: 0;
+    border: none;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "sidebar navbar"
+      "sidebar content";
+  }
+
+  .nav-bar { grid-area: navbar; padding: 22px 36px 16px; border-bottom: 1px solid var(--separator); }
+  .nav-bar-top { padding-bottom: 0; }
+
+  .content {
+    grid-area: content;
+    max-width: 1180px;
+    padding: 24px 36px 48px;
+  }
+
+  .tab-bar {
+    grid-area: sidebar;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: 232px;
+    padding: calc(var(--safe-top) + 24px) 14px 20px;
+    border-top: none;
+    border-right: 1px solid var(--separator);
+    background: rgba(20, 20, 22, 0.7);
+  }
+  .tab-bar::before {
+    content: "Admissions Tracker";
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--label);
+    padding: 0 10px 22px;
+  }
+  .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--label-secondary);
+  }
+  .tab:hover { background: rgba(255, 255, 255, 0.05); }
+  .tab.active { background: rgba(10, 132, 255, 0.16); color: var(--blue); }
+  .tab svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+  /* Dashboard: stat cards side by side */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 20px;
+    align-items: start;
+  }
+  .ring-card { max-width: 620px; }
+
+  /* Add Entry: field groups side by side */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 20px;
+    align-items: start;
+  }
+  #save-entry-btn { max-width: 260px; }
+}
+
+@media (min-width: 1300px) {
+  .content { max-width: 1320px; }
 }
 
 /* Reduced motion */
@@ -580,17 +662,25 @@ html, body {
           </div>
         </div>
 
-        <div class="section-header">
-          <span>Today's targets</span>
-          <button class="link-btn" id="edit-targets-btn">Edit</button>
+        <div class="stats-grid">
+          <div class="stat-block">
+            <div class="section-header">
+              <span>Today's targets</span>
+              <button class="link-btn" id="edit-targets-btn">Edit</button>
+            </div>
+            <div class="card inset-list" id="targets-list"></div>
+          </div>
+
+          <div class="stat-block">
+            <div class="section-header"><span>By category</span></div>
+            <div class="card inset-list" id="category-breakdown"></div>
+          </div>
+
+          <div class="stat-block">
+            <div class="section-header"><span>By decision</span></div>
+            <div class="card inset-list" id="decision-breakdown"></div>
+          </div>
         </div>
-        <div class="card inset-list" id="targets-list"></div>
-
-        <div class="section-header"><span>By category</span></div>
-        <div class="card inset-list" id="category-breakdown"></div>
-
-        <div class="section-header"><span>By decision</span></div>
-        <div class="card inset-list" id="decision-breakdown"></div>
 
         <div class="section-header"><span>Recent entries</span></div>
         <div class="card inset-list" id="recent-entries">
@@ -609,77 +699,85 @@ html, body {
         </div>
 
         <form id="entry-form">
-          <div class="section-header"><span>Application</span></div>
-          <div class="card form-card">
-            <div class="form-row">
-              <label>App ID</label>
-              <input type="text" id="f-appid" placeholder="PGADM-000000000" required />
+          <div class="form-grid">
+            <div class="form-block">
+              <div class="section-header"><span>Application</span></div>
+              <div class="card form-card">
+                <div class="form-row">
+                  <label>App ID</label>
+                  <input type="text" id="f-appid" placeholder="PGADM-000000000" required />
+                </div>
+                <div class="form-row">
+                  <label>Applicant</label>
+                  <input type="text" id="f-applicant" placeholder="Full name" required />
+                </div>
+                <div class="form-row">
+                  <label>Residency</label>
+                  <select id="f-residency">
+                    <option value="OVER">Overseas</option>
+                    <option value="EU">EU</option>
+                    <option value="NI">NI / Home</option>
+                    <option value="ROI">ROI</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>Nationality</label>
+                  <input type="text" id="f-nationality" placeholder="e.g. India" />
+                </div>
+              </div>
             </div>
-            <div class="form-row">
-              <label>Applicant</label>
-              <input type="text" id="f-applicant" placeholder="Full name" required />
-            </div>
-            <div class="form-row">
-              <label>Residency</label>
-              <select id="f-residency">
-                <option value="OVER">Overseas</option>
-                <option value="EU">EU</option>
-                <option value="NI">NI / Home</option>
-                <option value="ROI">ROI</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label>Nationality</label>
-              <input type="text" id="f-nationality" placeholder="e.g. India" />
-            </div>
-          </div>
 
-          <div class="section-header"><span>Course</span></div>
-          <div class="card form-card">
-            <div class="form-row">
-              <label>QUB School</label>
-              <input type="text" id="f-school" placeholder="e.g. Queen's Business School" />
+            <div class="form-block">
+              <div class="section-header"><span>Course</span></div>
+              <div class="card form-card">
+                <div class="form-row">
+                  <label>QUB School</label>
+                  <input type="text" id="f-school" placeholder="e.g. Queen's Business School" />
+                </div>
+                <div class="form-row">
+                  <label>Course name</label>
+                  <input type="text" id="f-course" placeholder="e.g. Management MSC" />
+                </div>
+                <div class="form-row">
+                  <label>Admit term</label>
+                  <input type="date" id="f-admitterm" />
+                </div>
+              </div>
             </div>
-            <div class="form-row">
-              <label>Course name</label>
-              <input type="text" id="f-course" placeholder="e.g. Management MSC" />
-            </div>
-            <div class="form-row">
-              <label>Admit term</label>
-              <input type="date" id="f-admitterm" />
-            </div>
-          </div>
 
-          <div class="section-header"><span>Decision</span></div>
-          <div class="card form-card">
-            <div class="form-row">
-              <label>Submitted date</label>
-              <input type="date" id="f-submitted" />
-            </div>
-            <div class="form-row">
-              <label>Decision</label>
-              <select id="f-decision">
-                <option value="">— Select —</option>
-                <option>CO</option>
-                <option>UO</option>
-                <option>Refer to School</option>
-                <option>Refer (PC)</option>
-                <option>Waitlist</option>
-                <option>Reject</option>
-                <option>Withdrawn</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label>Date actioned</label>
-              <input type="date" id="f-actioned" />
-            </div>
-            <div class="form-row">
-              <label>AO assigned</label>
-              <input type="text" id="f-ao" placeholder="e.g. Danielle" />
-            </div>
-            <div class="form-row">
-              <label>Notes</label>
-              <input type="text" id="f-notes" placeholder="Optional" />
+            <div class="form-block">
+              <div class="section-header"><span>Decision</span></div>
+              <div class="card form-card">
+                <div class="form-row">
+                  <label>Submitted date</label>
+                  <input type="date" id="f-submitted" />
+                </div>
+                <div class="form-row">
+                  <label>Decision</label>
+                  <select id="f-decision">
+                    <option value="">— Select —</option>
+                    <option>CO</option>
+                    <option>UO</option>
+                    <option>Refer to School</option>
+                    <option>Refer (PC)</option>
+                    <option>Waitlist</option>
+                    <option>Reject</option>
+                    <option>Withdrawn</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label>Date actioned</label>
+                  <input type="date" id="f-actioned" />
+                </div>
+                <div class="form-row">
+                  <label>AO assigned</label>
+                  <input type="text" id="f-ao" placeholder="e.g. Danielle" />
+                </div>
+                <div class="form-row">
+                  <label>Notes</label>
+                  <input type="text" id="f-notes" placeholder="Optional" />
+                </div>
+              </div>
             </div>
           </div>
 
