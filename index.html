@@ -1,864 +1,587 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
-<meta name="theme-color" content="#000000" />
-<title>Admissions Tracker</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>QUB Admissions CRM</title>
 <style>
-/* ============ iOS Dark Mode Design Tokens ============ */
-:root {
-  --bg: #000000;
-  --bg-elevated: #1c1c1e;
-  --bg-card: #1c1c1e;
-  --bg-card-2: #2c2c2e;
-  --separator: rgba(84, 84, 88, 0.6);
-  --separator-opaque: #38383a;
-  --label: #ffffff;
-  --label-secondary: #ebebf599;
-  --label-tertiary: #ebebf54d;
-  --blue: #0a84ff;
-  --green: #30d158;
-  --orange: #ff9f0a;
-  --red: #ff453a;
-  --purple: #bf5af2;
-  --yellow: #ffd60a;
-  --teal: #64d2ff;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "Helvetica Neue", Arial, sans-serif;
-  --radius-lg: 18px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-top: env(safe-area-inset-top, 0px);
+:root{
+  --bg:#000000;
+  --sidebar-bg:#111113;
+  --surface:#1c1c1e;
+  --surface2:#232326;
+  --surface3:#2c2c2e;
+  --border:#313134;
+  --text:#ffffff;
+  --text-dim:#98989d;
+  --text-faint:#636366;
+  --blue:#0a84ff;
+  --blue-glow:rgba(10,132,255,.16);
+  --green:#30d158;
+  --orange:#ff9f0a;
+  --red:#ff453a;
+  --purple:#bf5af2;
+  --yellow:#ffd60a;
+  --teal:#64d2ff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r-lg:16px; --r-md:12px; --r-sm:9px;
 }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border);}
+.hidden{display:none !important;}
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-html, body {
-  height: 100%;
-  margin: 0;
-  background: var(--bg);
-  color: var(--label);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
+/* ============ Auth screen ============ */
+#auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#131316 0%,#000 60%);}
+.auth-card{width:100%;max-width:360px;text-align:center;}
+.auth-mark{width:60px;height:60px;margin:0 auto 18px;border-radius:16px;background:linear-gradient(160deg,#0a84ff,#5e5ce6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;box-shadow:0 8px 24px rgba(10,132,255,.35);}
+.auth-title{font-size:24px;font-weight:700;margin:0 0 4px;}
+.auth-sub{color:var(--text-dim);font-size:14px;margin:0 0 26px;}
+.field{text-align:left;margin-bottom:13px;}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;padding-left:2px;}
+.field input,.field select,.field textarea{width:100%;}
+input[type=text],input[type=search],input[type=date],input[type=number],input[type=email],input[type=password],select,textarea{
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  padding:10px 12px;border-radius:var(--r-sm);font-size:13.5px;font-family:var(--font);
 }
-
-.hidden { display: none !important; }
-
-#app { height: 100%; }
-
-/* ============ Auth Screen ============ */
-#auth-screen {
-  min-height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: radial-gradient(circle at 50% 0%, #101014 0%, #000000 60%);
-}
-.auth-card {
-  width: 100%;
-  max-width: 360px;
-  text-align: center;
-}
-.auth-mark {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 20px;
-  border-radius: 18px;
-  background: linear-gradient(160deg, #0a84ff, #5e5ce6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 8px 24px rgba(10, 132, 255, 0.35);
-}
-.auth-title { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
-.auth-sub { color: var(--label-secondary); font-size: 15px; margin: 0 0 28px; }
-.field { text-align: left; margin-bottom: 14px; }
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--label-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-bottom: 6px;
-  padding-left: 4px;
-}
-.field input {
-  width: 100%;
-  padding: 14px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--separator-opaque);
-  background: var(--bg-card-2);
-  color: var(--label);
-  font-size: 16px;
-  font-family: var(--font);
-}
-.field input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
-
-.btn {
-  width: 100%;
-  padding: 15px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: var(--blue);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  font-family: var(--font);
-  cursor: pointer;
-  margin-top: 6px;
-  transition: opacity 0.15s ease, transform 0.1s ease;
-}
-.btn:active { opacity: 0.75; transform: scale(0.985); }
-.btn-secondary { background: var(--bg-card-2); color: var(--blue); margin-top: 10px; }
-.btn-danger { background: rgba(255, 69, 58, 0.15); color: var(--red); margin-top: 18px; }
-
-.auth-error { color: var(--red); font-size: 13px; min-height: 18px; margin: 10px 0 0; }
-.auth-toggle { font-size: 14px; color: var(--label-secondary); margin-top: 18px; }
-.auth-toggle a { color: var(--blue); text-decoration: none; font-weight: 600; }
-.auth-config-warning {
-  margin-top: 20px;
-  font-size: 12.5px;
-  color: var(--orange);
-  background: rgba(255, 159, 10, 0.1);
-  border: 1px solid rgba(255, 159, 10, 0.3);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  line-height: 1.5;
-}
-.auth-config-warning code {
-  background: rgba(255, 255, 255, 0.08);
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-/* ============ Main App Shell ============ */
-#main-app { height: 100%; display: flex; flex-direction: column; }
-
-.nav-bar {
-  padding: calc(var(--safe-top) + 10px) 20px 6px;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1px solid transparent;
-}
-.nav-bar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 10px;
-}
-.nav-bar-top h1 {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.4px;
-  margin: 0;
-}
-.nav-icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: none;
-  background: var(--bg-card-2);
-  color: var(--label-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.nav-icon-btn:active { opacity: 0.7; }
-
-.content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 16px calc(90px + var(--safe-bottom));
-  -webkit-overflow-scrolling: touch;
-}
-
-.page { animation: fadein 0.2s ease; }
-@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-.date-strip {
-  font-size: 13px;
-  color: var(--label-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 6px 4px 14px;
-}
-
-/* ============ Cards & Lists ============ */
-.card {
-  background: var(--bg-card);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-
-.section-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--label-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 0 8px 8px;
-}
-.link-btn {
-  background: none;
-  border: none;
-  color: var(--blue);
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
-  cursor: pointer;
-  padding: 0;
-}
-
-.inset-list { padding: 0 16px; }
-.list-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--separator);
-  gap: 12px;
-}
-.list-row:last-child { border-bottom: none; }
-.list-row-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15.5px;
-  color: var(--label);
-  min-width: 0;
-}
-.list-row-value {
-  font-size: 15.5px;
-  color: var(--label-secondary);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-.dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.empty-row {
-  padding: 24px 0;
-  text-align: center;
-  color: var(--label-tertiary);
-  font-size: 14.5px;
-}
-
-/* ============ Activity Ring Card ============ */
-.ring-card {
-  padding: 24px 20px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  background: linear-gradient(160deg, #1c1c1e 0%, #141416 100%);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-.ring-wrap { position: relative; width: 160px; height: 160px; flex-shrink: 0; }
-#ring-svg { transform: rotate(-90deg); }
-.ring-track {
-  fill: none;
-  stroke: var(--bg-card-2);
-  stroke-width: 14;
-}
-.ring-progress {
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 14;
-  stroke-linecap: round;
-  stroke-dasharray: 439.8;
-  stroke-dashoffset: 439.8;
-  transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
-}
-.ring-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.ring-pct { font-size: 26px; font-weight: 700; }
-.ring-label { font-size: 11px; color: var(--label-secondary); margin-top: 2px; text-align: center; }
-.ring-stats { display: flex; flex-direction: column; gap: 14px; flex: 1; }
-.ring-stat-num { font-size: 22px; font-weight: 700; }
-.ring-stat-label { font-size: 12.5px; color: var(--label-secondary); }
-
-/* ============ Segmented Control ============ */
-.segmented {
-  display: flex;
-  background: var(--bg-card-2);
-  border-radius: var(--radius-sm);
-  padding: 3px;
-  margin: 4px 4px 20px;
-}
-.segment {
-  flex: 1;
-  padding: 8px 0;
-  border: none;
-  background: none;
-  color: var(--label-secondary);
-  font-size: 14.5px;
-  font-weight: 600;
-  font-family: var(--font);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-.segment.active { background: var(--bg-card); color: var(--label); box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
-
-/* ============ Forms ============ */
-.form-card { padding: 0 16px; }
-.form-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--separator);
-}
-.form-row:last-child { border-bottom: none; }
-.form-row label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--label-secondary);
-}
-.form-row input, .form-row select {
-  border: none;
-  background: none;
-  color: var(--label);
-  font-size: 16px;
-  font-family: var(--font);
-  padding: 2px 0;
-  width: 100%;
-}
-.form-row input:focus, .form-row select:focus { outline: none; }
-.form-row select { appearance: none; -webkit-appearance: none; }
-.form-row input::placeholder { color: var(--label-tertiary); }
-
-#entry-form .btn { margin-top: 4px; }
-.form-status { text-align: center; font-size: 13.5px; color: var(--green); min-height: 18px; margin: 10px 0 0; }
-.form-status.error { color: var(--red); }
-
-/* ============ Records Page ============ */
-.search-bar { margin-bottom: 14px; }
-.search-bar input {
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: var(--bg-card-2);
-  color: var(--label);
-  font-size: 16px;
-  font-family: var(--font);
-}
-.filter-chips { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; }
-.chip {
-  padding: 7px 16px;
-  border-radius: 100px;
-  border: 1px solid var(--separator-opaque);
-  background: var(--bg-card-2);
-  color: var(--label-secondary);
-  font-size: 13.5px;
-  font-weight: 600;
-  font-family: var(--font);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-.record-row { cursor: pointer; }
-.record-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.record-name { font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.record-sub { font-size: 13px; color: var(--label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.record-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.badge {
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 100px;
-  white-space: nowrap;
-}
-.record-date { font-size: 11.5px; color: var(--label-tertiary); }
-
-/* ============ Tab Bar ============ */
-.tab-bar {
-  display: flex;
-  background: rgba(28, 28, 30, 0.92);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid var(--separator);
-  padding: 8px 0 calc(6px + var(--safe-bottom));
-  position: sticky;
-  bottom: 0;
-}
-.tab {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  background: none;
-  border: none;
-  color: var(--label-tertiary);
-  font-family: var(--font);
-  font-size: 10.5px;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 2px 0;
-}
-.tab.active { color: var(--blue); }
-.tab svg { stroke: currentColor; }
-
-/* ============ Toast ============ */
-.toast {
-  position: fixed;
-  bottom: calc(100px + var(--safe-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(44, 44, 46, 0.95);
-  backdrop-filter: blur(10px);
-  color: var(--label);
-  padding: 12px 20px;
-  border-radius: 100px;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-  z-index: 100;
-  animation: toastin 0.25s ease;
-}
-@keyframes toastin { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-
-/* ============ Bottom Sheets ============ */
-.sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: flex-end;
-  z-index: 200;
-  animation: fadein-bg 0.2s ease;
-}
-@keyframes fadein-bg { from { opacity: 0; } to { opacity: 1; } }
-.sheet {
-  width: 100%;
-  max-height: 85vh;
-  overflow-y: auto;
-  background: var(--bg-elevated);
-  border-radius: 20px 20px 0 0;
-  padding: 10px 20px calc(24px + var(--safe-bottom));
-  animation: sheetup 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-}
-@keyframes sheetup { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.sheet-handle {
-  width: 36px;
-  height: 5px;
-  background: var(--separator-opaque);
-  border-radius: 100px;
-  margin: 0 auto 16px;
-}
-.sheet h2 { font-size: 20px; margin: 0 0 4px; }
-.sheet-sub { font-size: 13.5px; color: var(--label-secondary); margin: 0 0 18px; }
-.sheet .form-row input { background: var(--bg-card-2); padding: 12px; border-radius: 10px; }
-.sheet .form-row { border: none; padding: 8px 0; }
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--separator);
-  font-size: 15px;
-  gap: 16px;
-}
-.detail-row:last-child { border-bottom: none; }
-.detail-row .k { color: var(--label-secondary); flex-shrink: 0; }
-.detail-row .v { text-align: right; font-weight: 500; }
-.detail-title { font-size: 19px; font-weight: 700; margin: 4px 0 14px; }
-
-/* ============ Responsive: narrow / phone-width fallback ============ */
-@media (min-width: 640px) and (max-width: 879px) {
-  #main-app { max-width: 480px; margin: 0 auto; border-left: 1px solid var(--separator); border-right: 1px solid var(--separator); }
-  #app { display: flex; justify-content: center; background: #050505; }
-}
-
-/* ============ Landscape / desktop layout: sidebar nav ============ */
-@media (min-width: 880px) {
-  #app { background: #000; }
-  #main-app {
-    max-width: none;
-    margin: 0;
-    border: none;
-    height: 100%;
-    display: grid;
-    grid-template-columns: 232px 1fr;
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "sidebar navbar"
-      "sidebar content";
-  }
-
-  .nav-bar { grid-area: navbar; padding: 22px 36px 16px; border-bottom: 1px solid var(--separator); }
-  .nav-bar-top { padding-bottom: 0; }
-
-  .content {
-    grid-area: content;
-    max-width: 1180px;
-    padding: 24px 36px 48px;
-  }
-
-  .tab-bar {
-    grid-area: sidebar;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    width: 232px;
-    padding: calc(var(--safe-top) + 24px) 14px 20px;
-    border-top: none;
-    border-right: 1px solid var(--separator);
-    background: rgba(20, 20, 22, 0.7);
-  }
-  .tab-bar::before {
-    content: "Admissions Tracker";
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    color: var(--label);
-    padding: 0 10px 22px;
-  }
-  .tab {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--label-secondary);
-  }
-  .tab:hover { background: rgba(255, 255, 255, 0.05); }
-  .tab.active { background: rgba(10, 132, 255, 0.16); color: var(--blue); }
-  .tab svg { width: 19px; height: 19px; flex-shrink: 0; }
-
-  /* Dashboard: stat cards side by side */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 20px;
-    align-items: start;
-  }
-  .ring-card { max-width: 620px; }
-
-  /* Add Entry: field groups side by side */
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 20px;
-    align-items: start;
-  }
-  #save-entry-btn { max-width: 260px; }
-}
-
-@media (min-width: 1300px) {
-  .content { max-width: 1320px; }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
-}
-
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);}
+.btn{width:100%;padding:13px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;margin-top:6px;transition:opacity .15s;}
+.btn:active{opacity:.75;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.auth-error{color:var(--red);font-size:12.5px;min-height:18px;margin:10px 0 0;}
+.auth-toggle{font-size:13.5px;color:var(--text-dim);margin-top:16px;}
+.auth-toggle a{color:var(--blue);text-decoration:none;font-weight:600;}
+.auth-config-warning{margin-top:18px;font-size:12px;color:var(--orange);background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.3);border-radius:var(--r-sm);padding:11px;line-height:1.5;text-align:left;}
 </style>
 </head>
 <body>
 
-<div id="app">
-
-  <!-- ======================= AUTH SCREEN ======================= -->
-  <div id="auth-screen">
-    <div class="auth-card">
-      <div class="auth-mark">QB</div>
-      <h1 class="auth-title">Admissions Tracker</h1>
-      <p class="auth-sub" id="auth-subtitle">Sign in to your workspace</p>
-
-      <div class="field">
-        <label>Email</label>
-        <input id="auth-email" type="email" autocomplete="username" placeholder="you@example.com" />
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••" />
-      </div>
-      <button class="btn" id="auth-submit-btn">Sign In</button>
-      <p class="auth-error" id="auth-error"></p>
-      <p class="auth-toggle">
-        <span id="auth-toggle-text">No account yet?</span>
-        <a href="#" id="auth-toggle-link">Create one</a>
-      </p>
-      <p class="auth-config-warning hidden" id="auth-config-warning">
-        Firebase isn't configured yet. Open this file and paste your project keys into the <code>firebaseConfig</code> object near the bottom — see README.md.
-      </p>
-    </div>
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-mark">QB</div>
+    <h1 class="auth-title">QUB Admissions</h1>
+    <p class="auth-sub" id="auth-subtitle">Sign in to your workspace</p>
+    <div class="field"><label>Email</label><input id="auth-email" type="email" autocomplete="username" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn" id="auth-submit-btn">Sign In</button>
+    <p class="auth-error" id="auth-error"></p>
+    <p class="auth-toggle"><span id="auth-toggle-text">No account yet?</span> <a href="#" id="auth-toggle-link">Create one</a></p>
+    <p class="auth-config-warning hidden" id="auth-config-warning">Firebase isn't configured — paste your project keys into the <code>firebaseConfig</code> object near the bottom of this file.</p>
   </div>
-
-  <!-- ======================= MAIN APP ======================= -->
-  <div id="main-app" class="hidden">
-
-    <header class="nav-bar">
-      <div class="nav-bar-top">
-        <h1 id="page-title">Dashboard</h1>
-        <button class="nav-icon-btn" id="signout-btn" title="Sign out">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <main class="content">
-
-      <!-- ---------- DASHBOARD PAGE ---------- -->
-      <section class="page" id="page-dashboard">
-
-        <div class="date-strip" id="date-strip"></div>
-
-        <div class="card ring-card">
-          <div class="ring-wrap">
-            <svg id="ring-svg" viewBox="0 0 160 160" width="160" height="160">
-              <circle class="ring-track" cx="80" cy="80" r="70" />
-              <circle class="ring-progress" id="ring-progress" cx="80" cy="80" r="70" />
-            </svg>
-            <div class="ring-center">
-              <div class="ring-pct" id="ring-pct">0%</div>
-              <div class="ring-label">actioned today</div>
-            </div>
-          </div>
-          <div class="ring-stats">
-            <div class="ring-stat">
-              <div class="ring-stat-num" id="stat-assigned">0</div>
-              <div class="ring-stat-label">Assigned</div>
-            </div>
-            <div class="ring-stat">
-              <div class="ring-stat-num" id="stat-completed">0</div>
-              <div class="ring-stat-label">Completed</div>
-            </div>
-            <div class="ring-stat">
-              <div class="ring-stat-num" id="stat-pending">0</div>
-              <div class="ring-stat-label">Pending</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-block">
-            <div class="section-header">
-              <span>Today's targets</span>
-              <button class="link-btn" id="edit-targets-btn">Edit</button>
-            </div>
-            <div class="card inset-list" id="targets-list"></div>
-          </div>
-
-          <div class="stat-block">
-            <div class="section-header"><span>By category</span></div>
-            <div class="card inset-list" id="category-breakdown"></div>
-          </div>
-
-          <div class="stat-block">
-            <div class="section-header"><span>By decision</span></div>
-            <div class="card inset-list" id="decision-breakdown"></div>
-          </div>
-        </div>
-
-        <div class="section-header"><span>Recent entries</span></div>
-        <div class="card inset-list" id="recent-entries">
-          <div class="empty-row">No entries yet today</div>
-        </div>
-
-      </section>
-
-      <!-- ---------- ADD ENTRY PAGE ---------- -->
-      <section class="page hidden" id="page-add">
-
-        <div class="segmented" id="category-segmented">
-          <button class="segment active" data-cat="PG">PG</button>
-          <button class="segment" data-cat="PGR">PGR</button>
-          <button class="segment" data-cat="Adhoc">Adhoc</button>
-        </div>
-
-        <form id="entry-form">
-          <div class="form-grid">
-            <div class="form-block">
-              <div class="section-header"><span>Application</span></div>
-              <div class="card form-card">
-                <div class="form-row">
-                  <label>App ID</label>
-                  <input type="text" id="f-appid" placeholder="PGADM-000000000" required />
-                </div>
-                <div class="form-row">
-                  <label>Applicant</label>
-                  <input type="text" id="f-applicant" placeholder="Full name" required />
-                </div>
-                <div class="form-row">
-                  <label>Residency</label>
-                  <select id="f-residency">
-                    <option value="OVER">Overseas</option>
-                    <option value="EU">EU</option>
-                    <option value="NI">NI / Home</option>
-                    <option value="ROI">ROI</option>
-                  </select>
-                </div>
-                <div class="form-row">
-                  <label>Nationality</label>
-                  <input type="text" id="f-nationality" placeholder="e.g. India" />
-                </div>
-              </div>
-            </div>
-
-            <div class="form-block">
-              <div class="section-header"><span>Course</span></div>
-              <div class="card form-card">
-                <div class="form-row">
-                  <label>QUB School</label>
-                  <input type="text" id="f-school" placeholder="e.g. Queen's Business School" />
-                </div>
-                <div class="form-row">
-                  <label>Course name</label>
-                  <input type="text" id="f-course" placeholder="e.g. Management MSC" />
-                </div>
-                <div class="form-row">
-                  <label>Admit term</label>
-                  <input type="date" id="f-admitterm" />
-                </div>
-              </div>
-            </div>
-
-            <div class="form-block">
-              <div class="section-header"><span>Decision</span></div>
-              <div class="card form-card">
-                <div class="form-row">
-                  <label>Submitted date</label>
-                  <input type="date" id="f-submitted" />
-                </div>
-                <div class="form-row">
-                  <label>Decision</label>
-                  <select id="f-decision">
-                    <option value="">— Select —</option>
-                    <option>CO</option>
-                    <option>UO</option>
-                    <option>Refer to School</option>
-                    <option>Refer (PC)</option>
-                    <option>Waitlist</option>
-                    <option>Reject</option>
-                    <option>Withdrawn</option>
-                  </select>
-                </div>
-                <div class="form-row">
-                  <label>Date actioned</label>
-                  <input type="date" id="f-actioned" />
-                </div>
-                <div class="form-row">
-                  <label>AO assigned</label>
-                  <input type="text" id="f-ao" placeholder="e.g. Danielle" />
-                </div>
-                <div class="form-row">
-                  <label>Notes</label>
-                  <input type="text" id="f-notes" placeholder="Optional" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="btn" id="save-entry-btn">Save Entry</button>
-          <p class="form-status" id="form-status"></p>
-        </form>
-
-      </section>
-
-      <!-- ---------- RECORDS PAGE ---------- -->
-      <section class="page hidden" id="page-records">
-
-        <div class="search-bar">
-          <input type="text" id="search-input" placeholder="Search applicant, App ID, course…" />
-        </div>
-
-        <div class="filter-chips" id="filter-chips">
-          <button class="chip active" data-filter="all">All</button>
-          <button class="chip" data-filter="PG">PG</button>
-          <button class="chip" data-filter="PGR">PGR</button>
-          <button class="chip" data-filter="Adhoc">Adhoc</button>
-        </div>
-
-        <div class="card inset-list" id="records-list">
-          <div class="empty-row">Loading…</div>
-        </div>
-
-      </section>
-
-    </main>
-
-    <nav class="tab-bar">
-      <button class="tab active" data-page="dashboard">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-        <span>Dashboard</span>
-      </button>
-      <button class="tab" data-page="add">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        <span>Add Entry</span>
-      </button>
-      <button class="tab" data-page="records">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-        <span>Records</span>
-      </button>
-    </nav>
-
-  </div>
-
-  <!-- Toast -->
-  <div class="toast hidden" id="toast"></div>
-
-  <!-- Edit targets sheet -->
-  <div class="sheet-backdrop hidden" id="targets-backdrop">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <h2>Today's Targets</h2>
-      <p class="sheet-sub">Set how many applications are assigned to you today per category.</p>
-      <div class="form-row"><label>PG assigned</label><input type="number" min="0" id="target-pg" /></div>
-      <div class="form-row"><label>PGR assigned</label><input type="number" min="0" id="target-pgr" /></div>
-      <div class="form-row"><label>Adhoc assigned</label><input type="number" min="0" id="target-adhoc" /></div>
-      <button class="btn" id="save-targets-btn">Save</button>
-      <button class="btn btn-secondary" id="cancel-targets-btn">Cancel</button>
-    </div>
-  </div>
-
-  <!-- Record detail sheet -->
-  <div class="sheet-backdrop hidden" id="detail-backdrop">
-    <div class="sheet" id="detail-sheet">
-      <div class="sheet-handle"></div>
-      <div id="detail-content"></div>
-      <button class="btn btn-danger" id="delete-entry-btn">Delete Entry</button>
-      <button class="btn btn-secondary" id="close-detail-btn">Close</button>
-    </div>
-  </div>
-
 </div>
 
+<style>
+/* ============ App shell ============ */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:230px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+.brand{padding:0 20px 18px;border-bottom:1px solid var(--border);margin-bottom:12px;}
+.brand-mark{width:34px;height:34px;background:linear-gradient(160deg,#0a84ff,#5e5ce6);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;margin-bottom:10px;}
+.brand h1{font-size:14.5px;font-weight:700;letter-spacing:-0.2px;}
+.brand p{font-size:11px;color:var(--text-dim);margin-top:2px;}
+nav{flex:1;padding:6px 12px;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--text-dim);cursor:pointer;font-size:13px;font-weight:500;margin-bottom:1px;transition:background .12s,color .12s;user-select:none;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--blue-glow);color:var(--blue);font-weight:600;}
+.nav-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55;flex-shrink:0;}
+.nav-item.active .dot{background:var(--blue);opacity:1;}
+.sidebar-foot{padding:12px 20px 0;border-top:1px solid var(--border);margin-top:8px;}
+.sidebar-foot p{font-size:10.5px;color:var(--text-faint);line-height:1.5;margin-bottom:10px;}
+.signout-link{font-size:11.5px;color:var(--red);cursor:pointer;font-weight:600;background:none;border:none;padding:0;}
+
+.main{flex:1;min-width:0;padding:28px 34px 60px;max-width:1400px;}
+.view{display:none;}
+.view.active{display:block;animation:fadein .15s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.view-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.view-head h2{font-size:21px;font-weight:700;letter-spacing:-0.3px;}
+.view-head .sub{font-size:12.5px;color:var(--text-dim);margin-top:3px;}
+
+/* Buttons */
+.btn{width:auto;}
+.btn-flex{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 15px;border-radius:var(--r-sm);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:6px;}
+.btn-flex:hover{background:var(--surface3);border-color:#3a3a3d;}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+.btn-primary:hover{background:#1a90ff;}
+.btn-sm{padding:5px 10px;font-size:11.5px;}
+.btn-icon{padding:6px 8px;}
+.btn-danger{color:var(--red);}
+.btn-flex:disabled{opacity:.4;cursor:not-allowed;}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:16px 18px;}
+.stat-card .label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;font-weight:600;}
+.stat-card .value{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-0.5px;}
+.stat-card.accent{border-color:rgba(10,132,255,.35);}
+.stat-card.accent .value{color:var(--blue);}
+.stat-card.warn .value{color:var(--orange);}
+.stat-card.good .value{color:var(--green);}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:20px;margin-bottom:20px;}
+.panel h3{font-size:13.5px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.panel h3 span.muted{font-size:11px;color:var(--text-dim);font-weight:500;}
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+@media(max-width:1000px){.two-col{grid-template-columns:1fr;}}
+
+/* Bars / chart */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12px;}
+.bar-row .bl{width:130px;flex-shrink:0;color:var(--text-dim);text-align:right;font-size:11.5px;}
+.bar-track{flex:1;height:16px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .3s;}
+.bar-row .bv{width:34px;flex-shrink:0;font-weight:700;font-size:11.5px;}
+.month-chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:10px;}
+.month-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.month-bar{width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;transition:height .3s;}
+.month-col .ml{font-size:10px;color:var(--text-faint);}
+.month-col .mv{font-size:10.5px;font-weight:700;color:var(--text-dim);}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-md);}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{background:var(--surface2);text-align:left;padding:9px 12px;font-weight:600;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;border-bottom:1px solid var(--border);position:sticky;top:0;}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--surface2);}
+.appid{font-family:var(--mono);color:var(--text-dim);font-size:11.5px;}
+.empty-row td{text-align:center;color:var(--text-faint);padding:30px;}
+
+.badge{display:inline-block;padding:2.5px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.2px;}
+.badge-CO{background:rgba(48,209,88,.15);color:var(--green);}
+.badge-UO{background:rgba(100,210,255,.15);color:var(--teal);}
+.badge-Reject,.badge-Refusal,.badge-Withdrawal{background:rgba(255,69,58,.15);color:var(--red);}
+.badge-Waitlist,.badge-Doubt,.badge-OnHold{background:rgba(255,159,10,.15);color:var(--orange);}
+.badge-Refer,.badge-AcademicProg,.badge-RefertoSchool{background:rgba(152,152,157,.18);color:var(--text-dim);}
+.badge-New{background:var(--blue-glow);color:var(--blue);}
+
+/* Toolbar / filters */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.search-box{flex:1;min-width:180px;max-width:320px;}
+.toolbar select{cursor:pointer;}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.form-grid.cols3{grid-template-columns:repeat(3,1fr);}
+.field label{font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+.field textarea{resize:vertical;min-height:60px;}
+.form-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;}
+
+/* Modal */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto;}
+.modal-backdrop.active{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;width:100%;max-width:640px;animation:modalin .18s ease;}
+@keyframes modalin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.modal h3{font-size:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal .close{cursor:pointer;color:var(--text-dim);font-size:20px;line-height:1;}
+
+.pill-tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:10px;margin-bottom:18px;width:fit-content;}
+.pill-tab{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text-dim);}
+.pill-tab.active{background:var(--surface3);color:var(--text);}
+
+.note-output{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;min-height:60px;font-family:var(--mono);color:var(--text);}
+.check-item{display:flex;align-items:center;gap:9px;background:var(--surface2);padding:9px 12px;border-radius:var(--r-sm);font-size:12.5px;}
+.check-item input{width:auto;}
+
+.alert-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);background:var(--surface2);margin-bottom:7px;font-size:12px;}
+.alert-row .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;text-transform:uppercase;}
+.tag-danger{background:rgba(255,69,58,.15);color:var(--red);}
+.tag-warn{background:rgba(255,159,10,.15);color:var(--orange);}
+.alert-row .desc{flex:1;color:var(--text-dim);}
+.alert-row .who{color:var(--text);font-weight:600;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface3);border:1px solid var(--border);padding:11px 18px;border-radius:var(--r-sm);font-size:12.5px;font-weight:600;z-index:200;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;}
+.toast.show{display:block;animation:toastin .2s ease;}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.hint{font-size:11.5px;color:var(--text-faint);margin-top:8px;line-height:1.5;}
+.actions-cell{display:flex;gap:5px;}
+.privacy-note{background:linear-gradient(135deg,var(--blue-glow),transparent);border:1px solid rgba(10,132,255,.3);border-radius:var(--r-md);padding:12px 15px;font-size:11.5px;color:var(--text-dim);margin-bottom:20px;line-height:1.6;}
+.privacy-note b{color:var(--text);}
+
+@media(max-width:880px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;overflow-x:auto;padding:12px;}
+  .brand{display:none;}
+  nav{display:flex;padding:0;gap:4px;}
+  .sidebar-foot{display:none;}
+  .main{padding:20px;}
+}
+</style>
+
+<div class="app hidden" id="main-app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">QB</div>
+      <h1>QUB Admissions</h1>
+      <p>Live pipeline &amp; reference CRM</p>
+    </div>
+    <nav id="nav">
+      <div class="nav-item active" data-view="dashboard"><span class="dot"></span>Dashboard</div>
+      <div class="nav-item" data-view="pipeline"><span class="dot"></span>Applicant Pipeline</div>
+      <div class="nav-item" data-view="waitlist"><span class="dot"></span>Waitlist</div>
+      <div class="nav-item" data-view="referrals"><span class="dot"></span>Refer to School</div>
+      <div class="nav-item" data-view="offernotes"><span class="dot"></span>Offer Note Builder</div>
+      <div class="nav-item" data-view="english"><span class="dot"></span>English Requirement</div>
+      <div class="nav-item" data-view="aoref"><span class="dot"></span>AO / Course Reference</div>
+      <div class="nav-item" data-view="deposit"><span class="dot"></span>Deposit Deadlines</div>
+      <div class="nav-item" data-view="data"><span class="dot"></span>Import / Export</div>
+    </nav>
+    <div class="sidebar-foot">
+      <p>Data syncs to your Firebase account and is private to your login.</p>
+      <button class="signout-link" id="signout-btn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="view-head">
+        <div><h2>Dashboard</h2><div class="sub">Live snapshot of your pipeline</div></div>
+        <button class="btn-flex btn-primary" onclick="showApplicantModal()">+ New Applicant</button>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="two-col">
+        <div class="panel"><h3>Decision breakdown <span class="muted">all applicants</span></h3><div id="decisionBars"></div></div>
+        <div class="panel"><h3>Needs attention</h3><div id="attentionList"></div></div>
+      </div>
+      <div class="panel"><h3>Waitlist follow-ups due today <span class="muted" id="todayDateLabel"></span></h3><div id="todayWaitlist"></div></div>
+      <div class="panel"><h3>New applications by month <span class="muted">from Submitted Date</span></h3><div class="month-chart" id="monthChart"></div></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="view-head">
+        <div><h2>Applicant Pipeline</h2><div class="sub"><span id="pipelineCount">0</span> applicants</div></div>
+        <button class="btn-flex btn-primary" onclick="showApplicantModal()">+ New Applicant</button>
+      </div>
+      <div class="toolbar">
+        <input type="search" class="search-box" id="pipelineSearch" placeholder="Search name, App ID, course, nationality...">
+        <select id="filterDecision"><option value="">All decisions</option></select>
+        <select id="filterResidency"><option value="">All residency</option><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option></select>
+        <select id="filterSchool"><option value="">All schools</option></select>
+        <button class="btn-flex btn-sm" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>App ID</th><th>Applicant</th><th>Residency</th><th>Nationality</th><th>School</th><th>Course</th><th>Submitted</th><th>Admit Term</th><th>Decision</th><th>Date Actioned</th><th>Support AO</th><th></th></tr></thead>
+        <tbody id="pipelineBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- WAITLIST -->
+    <div class="view" id="view-waitlist">
+      <div class="view-head">
+        <div><h2>Waitlist</h2><div class="sub">School responses &amp; follow-up attempts</div></div>
+        <button class="btn-flex btn-primary" onclick="showWaitlistModal()">+ New Waitlist Entry</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>App ID</th><th>Attempt 1</th><th>Attempt 2</th><th>Attempt 3</th><th>Final Status</th><th></th></tr></thead>
+        <tbody id="waitlistBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- REFER TO SCHOOL -->
+    <div class="view" id="view-referrals">
+      <div class="view-head">
+        <div><h2>Refer to School</h2><div class="sub">Applications referred out to school for a decision — tracked separately from Waitlist</div></div>
+        <button class="btn-flex btn-primary" onclick="showReferralModal()">+ New Referral</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>App ID</th><th>Applicant</th><th>School AO</th><th>Officer</th><th>Email Sent</th><th>Responded</th><th>Offer/Reject Issued</th><th></th></tr></thead>
+        <tbody id="referralsBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- OFFER NOTE BUILDER -->
+    <div class="view" id="view-offernotes">
+      <div class="view-head"><div><h2>Offer Note Builder</h2><div class="sub">Generates copy-ready offer recommendation text</div></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="pill-tabs">
+            <div class="pill-tab active" data-notetype="international" onclick="setNoteType('international')">International App</div>
+            <div class="pill-tab" data-notetype="gift" onclick="setNoteType('gift')">GIFT App</div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Course</label><input type="text" id="note_course" placeholder="e.g. Business Analytics MSC"></div>
+            <div class="field"><label>Country</label><input type="text" id="note_country" placeholder="e.g. India"></div>
+            <div class="field"><label>Citizenship doc</label><select id="note_citizenship"><option>Provided</option><option>Not Provided</option><option>N/A</option></select></div>
+            <div class="field"><label>English requirement</label><input type="text" id="note_english_req" placeholder="e.g. 6.5 (5.5)"></div>
+            <div class="field"><label>English status</label><select id="note_english"><option>Met</option><option>Not Met</option></select></div>
+            <div class="field"><label>Academic status</label><select id="note_academic"><option>Completed</option><option>Pursuing</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label>Academic condition detail (if Pursuing)</label><input type="text" id="note_academic_detail" placeholder="e.g. Successful Completion of Bachelor degree with XX out of XX + GIFT OS Verify Quals"></div>
+            <div class="field"><label>Transcripts</label><select id="note_transcripts"><option>Provided</option><option>Not Provided</option></select></div>
+            <div class="field"><label>Degree certificate</label><select id="note_degreecert"><option>Provided</option><option>Not Provided</option></select></div>
+            <div class="field"><label>Deposit required</label><select id="note_deposit"><option>No</option><option>Yes</option></select></div>
+            <div class="field"><label>Deposit condition text</label><input type="text" id="note_deposit_text" placeholder="e.g. Deposit (£1000 by 15th August)"></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;margin-top:18px;"><button class="btn-flex btn-primary" onclick="generateOfferNote()">Generate note</button></div>
+        </div>
+        <div class="panel">
+          <h3>Generated recommendation</h3>
+          <div class="note-output" id="noteOutput">Fill in the form and click Generate.</div>
+          <div class="form-actions"><button class="btn-flex btn-sm" onclick="copyNoteOutput()">Copy to clipboard</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENGLISH -->
+    <div class="view" id="view-english">
+      <div class="view-head"><div><h2>English Requirement Checker</h2><div class="sub">Using IELTS-equivalent tiers from your AO reference sheet</div></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Check a score</h3>
+          <div class="form-grid">
+            <div class="field"><label>Required tier</label>
+              <select id="eng_tier">
+                <option value="6.5-5.5">6.5 overall (5.5 each band)</option>
+                <option value="6.0-5.5">6.0 overall (5.5 each band)</option>
+                <option value="6.5-6.0">6.5 overall (6.0 each band) — MBA tier</option>
+              </select>
+            </div>
+            <div class="field"><label>Test taken</label>
+              <select id="eng_test">
+                <option value="IELTS">IELTS Academic</option>
+                <option value="TOEFL">TOEFL iBT</option>
+                <option value="PTE">PTE Academic</option>
+                <option value="Duolingo">Duolingo English Test</option>
+                <option value="Cambridge">Cambridge C1 Advanced / C2 Proficiency</option>
+                <option value="XII">India Standard XII (English medium)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field"><label>Overall score</label><input type="text" id="eng_overall" placeholder="e.g. 6.5 or 90 (TOEFL) or 65 (PTE)"></div>
+            <div class="field"><label>Lowest band/section score</label><input type="text" id="eng_band" placeholder="e.g. 5.5 or 20 (TOEFL) or 54 (PTE)"></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;margin-top:16px;"><button class="btn-flex btn-primary" onclick="checkEnglish()">Check requirement</button></div>
+          <div class="hint" id="eng_result" style="font-size:13px;color:var(--text);margin-top:14px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Reference equivalency (indicative)</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Tier</th><th>IELTS</th><th>TOEFL iBT</th><th>PTE Academic</th><th>Duolingo</th></tr></thead>
+            <tbody>
+              <tr><td>6.5 (5.5)</td><td>6.5 / 5.5</td><td>88 / 17</td><td>58 / 42</td><td>110 / 95</td></tr>
+              <tr><td>6.0 (5.5)</td><td>6.0 / 5.5</td><td>79 / 17</td><td>50 / 42</td><td>95 / 95</td></tr>
+              <tr><td>6.5 (6.0)</td><td>6.5 / 6.0</td><td>88 / 20</td><td>58 / 50</td><td>110 / 105</td></tr>
+            </tbody>
+          </table></div>
+          <div class="hint">Indicative mapping only — verify against QUB's official Direct Entry Requirements list before use in a formal offer decision.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AO REFERENCE -->
+    <div class="view" id="view-aoref">
+      <div class="view-head">
+        <div><h2>AO / Course Reference</h2><div class="sub">School → Programme → Support AO → IELTS → Deposit</div></div>
+        <button class="btn-flex btn-primary" onclick="showAoModal()">+ Add Row</button>
+      </div>
+      <div class="panel">
+        <h3>Set deposit for a whole school <span class="muted">applies to every course under that school/track in one go</span></h3>
+        <div class="form-grid cols3">
+          <div class="field"><label>Track</label><select id="bulk_track"><option>International</option><option>GIFT</option></select></div>
+          <div class="field"><label>School</label><select id="bulk_school"></select></div>
+          <div class="field"><label>Deposit required</label><select id="bulk_deposit"><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label>Deposit amount</label><input type="text" id="bulk_amount" placeholder="e.g. £1000"></div>
+          <div class="field"><label>Deposit date / text</label><input type="text" id="bulk_depositdate" placeholder="e.g. 31st August"></div>
+        </div>
+        <div class="form-actions" style="justify-content:flex-start;margin-top:14px;"><button class="btn-flex btn-primary" onclick="applyBulkDeposit()">Apply to this school</button></div>
+        <div class="hint" id="bulkDepositResult"></div>
+      </div>
+      <div class="toolbar">
+        <input type="search" class="search-box" id="aoSearch" placeholder="Search school, course, or AO name...">
+        <select id="aoTrackFilter"><option value="">All tracks</option><option value="International">International</option><option value="GIFT">GIFT</option></select>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Track</th><th>School</th><th>Programme</th><th>Support AO(s)</th><th>IELTS</th><th>Deposit</th><th>Amount</th><th>Deposit Date</th><th></th></tr></thead>
+        <tbody id="aoBody"></tbody>
+      </table></div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="view" id="view-deposit">
+      <div class="view-head"><div><h2>Deposit Deadlines</h2><div class="sub">Fortnightly lookup — offer date range → deposit deadline</div></div></div>
+      <div class="panel">
+        <h3>Find a deadline</h3>
+        <div class="form-grid cols3"><div class="field"><label>Offer / decision date</label><input type="date" id="deposit_date"></div></div>
+        <div class="form-actions" style="justify-content:flex-start;"><button class="btn-flex btn-primary" onclick="lookupDeposit()">Find deadline</button></div>
+        <div class="hint" id="deposit_result" style="font-size:13px;color:var(--text);"></div>
+      </div>
+      <div class="panel">
+        <h3>Full schedule</h3>
+        <div class="table-wrap"><table><thead><tr><th>Offer date range start</th><th>Deposit deadline</th></tr></thead><tbody id="depositBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="view" id="view-data">
+      <div class="view-head"><div><h2>Import / Export</h2><div class="sub">CSV import/export runs in your browser; data itself lives in your Firebase project</div></div></div>
+      <div class="privacy-note"><b>Privacy note:</b> File parsing runs entirely client-side. Imported rows are written straight to your own Firebase project — never to any third-party server.</div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Import applicants</h3>
+          <div class="hint" style="margin-top:0;">Accepts CSV exported from your PG Apps / Daily Apps sheet. Expected columns (order-independent, header names must roughly match): AO Name, App ID, Applicant, Residency, Nationality, QUB School, Name of Course, Submitted Date, Admit Term, Decision, Date Actioned.</div>
+          <input type="file" id="csvImportInput" accept=".csv" style="margin-top:12px;">
+          <div class="form-actions" style="justify-content:flex-start;"><button class="btn-flex btn-primary" onclick="importCsv()">Import CSV</button></div>
+          <div class="hint" id="importResult"></div>
+        </div>
+        <div class="panel">
+          <h3>Export</h3>
+          <div class="hint" style="margin-top:0;">Download your current data as CSV or a full JSON backup.</div>
+          <div class="form-actions" style="justify-content:flex-start;">
+            <button class="btn-flex" onclick="exportApplicantsCsv()">Export applicants (CSV)</button>
+            <button class="btn-flex" onclick="exportWaitlistCsv()">Export waitlist (CSV)</button>
+            <button class="btn-flex" onclick="exportJsonBackup()">Full backup (JSON)</button>
+          </div>
+          <div class="hint" style="margin-top:16px;">Restore from a JSON backup:</div>
+          <input type="file" id="jsonImportInput" accept=".json" style="margin-top:8px;">
+          <div class="check-item" style="margin-top:10px;max-width:340px;">
+            <input type="checkbox" id="restoreConfirmCheck">
+            <label for="restoreConfirmCheck" style="font-size:11.5px;color:var(--text-dim);">I understand this overwrites all current data</label>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;"><button class="btn-flex btn-danger" onclick="restoreJsonBackup()">Restore</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Applicant Modal -->
+<div class="modal-backdrop" id="applicantModalBackdrop">
+  <div class="modal">
+    <h3><span id="applicantModalTitle">New Applicant</span><span class="close" onclick="closeModal('applicantModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="app_editId">
+    <div class="form-grid">
+      <div class="field"><label>App ID</label><input type="text" id="app_appid" placeholder="PGADM-000000000"></div>
+      <div class="field"><label>Applicant name</label><input type="text" id="app_name"></div>
+      <div class="field"><label>Residency</label><select id="app_residency" onchange="onResidencyOrCourseChange()"><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option></select></div>
+      <div class="field"><label>Nationality</label><input type="text" id="app_nationality"></div>
+      <div class="field"><label>QUB School</label><select id="app_school" onchange="onSchoolChange()"></select></div>
+      <div class="field"><label>Course</label><select id="app_course" onchange="onResidencyOrCourseChange()"></select></div>
+      <div class="field"><label>Submitted date</label><input type="date" id="app_submitted"></div>
+      <div class="field"><label>Admit term</label><input type="date" id="app_admitterm"></div>
+      <div class="field"><label>Decision</label>
+        <select id="app_decision">
+          <option value="">New / not decided</option>
+          <option>CO</option><option>UO</option><option>Doubt</option><option>Reject</option>
+          <option>Refer to School</option><option>Waitlist</option><option>On Hold (Appli)</option>
+          <option>Refer (PC)</option><option>Refer (ENIC)</option><option>Refusal</option>
+          <option>Academic Prog</option><option>Withdrawal</option>
+        </select></div>
+      <div class="field"><label>Date actioned</label><input type="date" id="app_dateactioned"></div>
+      <div class="field"><label>Support AO (auto)</label><input type="text" id="app_ao" placeholder="auto-filled from course"></div>
+      <div class="field"><label>IELTS requirement (auto)</label><input type="text" id="app_ielts" placeholder="auto-filled from course"></div>
+      <div class="field"><label>Deposit required (auto)</label><input type="text" id="app_deposit" placeholder="auto-filled from course"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="app_notes"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-flex" onclick="closeModal('applicantModalBackdrop')">Cancel</button>
+      <button class="btn-flex btn-primary" onclick="saveApplicant()">Save applicant</button>
+    </div>
+  </div>
+</div>
+
+<!-- Waitlist Modal -->
+<div class="modal-backdrop" id="waitlistModalBackdrop">
+  <div class="modal">
+    <h3><span id="waitlistModalTitle">New Waitlist Entry</span><span class="close" onclick="closeModal('waitlistModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="wl_editId">
+    <div class="form-grid">
+      <div class="field"><label>App ID</label><input type="text" id="wl_appid" placeholder="PGADM-000000000"></div>
+      <div class="field"><label>Applicant name</label><input type="text" id="wl_name"></div>
+      <div class="field"><label>School AO name</label><input type="text" id="wl_schoolao"></div>
+      <div class="field"><label>Officer (initials)</label><input type="text" id="wl_officer"></div>
+      <div class="field"><label>Email sent</label><select id="wl_emailsent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Responded</label><select id="wl_responded"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Offer/Reject issued</label><select id="wl_issued"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Final status</label><select id="wl_finalstatus"><option value="">Pending</option><option>Issued CO</option><option>Issued UO</option><option>Withdrawn</option><option>Rejected</option><option>Waitlist (OnHold)</option><option>Refer to School</option></select></div>
+      <div class="field"><label>Attempt 1 date</label><input type="date" id="wl_a1date" onchange="autoCalcWaitlistAttempts()"></div>
+      <div class="field"><label>Attempt 1 sent</label><select id="wl_a1sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 2 date <span style="color:var(--text-faint);text-transform:none;font-weight:400;">(auto: +7 days)</span></label><input type="date" id="wl_a2date"></div>
+      <div class="field"><label>Attempt 2 sent</label><select id="wl_a2sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 3 date <span style="color:var(--text-faint);text-transform:none;font-weight:400;">(auto: +14 days)</span></label><input type="date" id="wl_a3date"></div>
+      <div class="field"><label>Attempt 3 sent</label><select id="wl_a3sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="wl_notes"></textarea></div>
+    </div>
+    <div class="hint" style="margin-top:0;">Attempt 2 and 3 dates fill in automatically as 7 and 14 days after Attempt 1 — edit them directly afterward if you need a different schedule.</div>
+    <div class="form-actions">
+      <button class="btn-flex" onclick="closeModal('waitlistModalBackdrop')">Cancel</button>
+      <button class="btn-flex btn-primary" onclick="saveWaitlist()">Save entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Referral Modal -->
+<div class="modal-backdrop" id="referralModalBackdrop">
+  <div class="modal">
+    <h3><span id="referralModalTitle">New Referral</span><span class="close" onclick="closeModal('referralModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="ref_editId">
+    <div class="form-grid">
+      <div class="field"><label>App ID</label><input type="text" id="ref_appid" placeholder="PGADM-000000000"></div>
+      <div class="field"><label>Applicant name</label><input type="text" id="ref_name"></div>
+      <div class="field"><label>School AO name</label><input type="text" id="ref_schoolao"></div>
+      <div class="field"><label>Officer (initials)</label><input type="text" id="ref_officer"></div>
+      <div class="field"><label>Email sent</label><select id="ref_emailsent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Responded</label><select id="ref_responded"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Offer/Reject issued</label><select id="ref_issued"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Final status</label><select id="ref_finalstatus"><option value="">Pending</option><option>Issued CO</option><option>Issued UO</option><option>Withdrawn</option><option>Rejected</option><option>Waitlist (OnHold)</option></select></div>
+      <div class="field"><label>Attempt 1 date</label><input type="date" id="ref_a1date"></div>
+      <div class="field"><label>Attempt 1 sent</label><select id="ref_a1sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 2 date</label><input type="date" id="ref_a2date"></div>
+      <div class="field"><label>Attempt 2 sent</label><select id="ref_a2sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Attempt 3 date</label><input type="date" id="ref_a3date"></div>
+      <div class="field"><label>Attempt 3 sent</label><select id="ref_a3sent"><option>No</option><option>Yes</option></select></div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes</label><textarea id="ref_notes"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-flex" onclick="closeModal('referralModalBackdrop')">Cancel</button>
+      <button class="btn-flex btn-primary" onclick="saveReferral()">Save referral</button>
+    </div>
+  </div>
+</div>
+
+<!-- AO Modal -->
+<div class="modal-backdrop" id="aoModalBackdrop">
+  <div class="modal">
+    <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">&times;</span></h3>
+    <input type="hidden" id="ao_editId">
+    <div class="form-grid">
+      <div class="field"><label>Track</label><select id="ao_track"><option>International</option><option>GIFT</option></select></div>
+      <div class="field"><label>School</label><input type="text" id="ao_school"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Programme</label><input type="text" id="ao_programme"></div>
+      <div class="field"><label>Support AO(s)</label><input type="text" id="ao_ao"></div>
+      <div class="field"><label>IELTS</label><input type="text" id="ao_ielts"></div>
+      <div class="field"><label>Deposit required</label><select id="ao_deposit"><option>No</option><option>Yes</option></select></div>
+      <div class="field"><label>Deposit amount</label><input type="text" id="ao_amount" placeholder="e.g. £1000"></div>
+      <div class="field"><label>Deposit date text</label><input type="text" id="ao_depositdate"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-flex" onclick="closeModal('aoModalBackdrop')">Cancel</button>
+      <button class="btn-flex btn-primary" onclick="saveAoRow()">Save row</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, signOut,
+} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, getDoc, setDoc,
+  onSnapshot, query, writeBatch,
+} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
 // ============================================================
-// FIREBASE CONFIGURATION — paste your project's config below
-// Firebase Console → Project Settings → General → Your apps → Web app
+// FIREBASE CONFIGURATION
 // ============================================================
 const firebaseConfig = {
   apiKey: "AIzaSyD6BrXnZdWb4MIKJiw1xkm0Gk6Xox1Iefw",
@@ -870,31 +593,6 @@ const firebaseConfig = {
 };
 const isFirebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY" && !!firebaseConfig.apiKey;
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  doc,
-  deleteDoc,
-  setDoc,
-  getDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  serverTimestamp,
-} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
-
-// ---------------------------------------------------------------
-// Firebase setup
-// ---------------------------------------------------------------
 let app, auth, db;
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
@@ -904,37 +602,10 @@ if (isFirebaseConfigured) {
   document.getElementById("auth-config-warning").classList.remove("hidden");
 }
 
-// ---------------------------------------------------------------
-// State
-// ---------------------------------------------------------------
-let currentUser = null;
-let allEntries = []; // live snapshot of every application entry
-let unsubEntries = null;
-let unsubTargets = null;
-let todayTargets = { PG: 0, PGR: 0, Adhoc: 0 };
-let selectedCategory = "PG"; // for Add Entry segmented control
-let recordsFilter = "all";
-let recordsSearch = "";
-let activeDetailId = null;
-
-const todayStr = () => new Date().toISOString().slice(0, 10);
-
-const CATEGORY_COLOR = { PG: "var(--blue)", PGR: "var(--purple)", Adhoc: "var(--orange)" };
-const DECISION_COLOR = {
-  CO: "var(--green)",
-  UO: "var(--teal)",
-  "Refer to School": "var(--yellow)",
-  "Refer (PC)": "var(--yellow)",
-  Waitlist: "var(--orange)",
-  Reject: "var(--red)",
-  Withdrawn: "var(--label-tertiary)",
-};
-
-// ---------------------------------------------------------------
-// Auth screen wiring
-// ---------------------------------------------------------------
-let authMode = "signin"; // or "signup"
-
+// ============================================================
+// AUTH SCREEN WIRING
+// ============================================================
+let authMode = "signin";
 const authEmail = document.getElementById("auth-email");
 const authPassword = document.getElementById("auth-password");
 const authError = document.getElementById("auth-error");
@@ -961,24 +632,15 @@ authToggleLink.addEventListener("click", (e) => {
 });
 
 authSubmitBtn.addEventListener("click", async () => {
-  if (!isFirebaseConfigured) {
-    authError.textContent = "Firebase isn't configured yet — see the warning below.";
-    return;
-  }
+  if (!isFirebaseConfigured) { authError.textContent = "Firebase isn't configured yet."; return; }
   const email = authEmail.value.trim();
   const password = authPassword.value;
-  if (!email || !password) {
-    authError.textContent = "Enter both email and password.";
-    return;
-  }
+  if (!email || !password) { authError.textContent = "Enter both email and password."; return; }
   authSubmitBtn.disabled = true;
   authError.textContent = "";
   try {
-    if (authMode === "signin") {
-      await signInWithEmailAndPassword(auth, email, password);
-    } else {
-      await createUserWithEmailAndPassword(auth, email, password);
-    }
+    if (authMode === "signin") await signInWithEmailAndPassword(auth, email, password);
+    else await createUserWithEmailAndPassword(auth, email, password);
   } catch (err) {
     authError.textContent = friendlyAuthError(err.code);
   } finally {
@@ -998,19 +660,18 @@ function friendlyAuthError(code) {
   return map[code] || "Something went wrong. Please try again.";
 }
 
-document.getElementById("signout-btn").addEventListener("click", () => {
-  if (auth) signOut(auth);
-});
+document.getElementById("signout-btn").addEventListener("click", () => { if (auth) signOut(auth); });
 
-// ---------------------------------------------------------------
-// Auth state → show app or auth screen
-// ---------------------------------------------------------------
+let currentUser = null;
+let unsubApplicants=null, unsubWaitlist=null, unsubReferrals=null, unsubAoRef=null, unsubDeposit=null;
+
 if (auth) {
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     if (user) {
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("main-app").classList.remove("hidden");
+      await ensureSeeds();
       startListeners();
     } else {
       document.getElementById("main-app").classList.add("hidden");
@@ -1020,341 +681,926 @@ if (auth) {
   });
 }
 
-// ---------------------------------------------------------------
-// Firestore listeners (scoped to the signed-in user)
-// ---------------------------------------------------------------
-function startListeners() {
-  const entriesRef = collection(db, "users", currentUser.uid, "applications");
-  const q = query(entriesRef, orderBy("createdAt", "desc"));
-  unsubEntries = onSnapshot(q, (snap) => {
-    allEntries = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderDashboard();
-    renderRecords();
-  });
+/* =========================================================
+   STATIC REFERENCE DATA (from your AO sheet — seeded once per account)
+   ========================================================= */
+const AO_REFERENCE_DEFAULT = [
+  {track:'International',school:'HAPP',programme:'Anthropology MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'Conflict Transformation and Social Justice MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'Geopolitics MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'History MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'International Political Economy MSC',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'International Public Policy MSC',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'International Relations MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'Philosophy MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'Politics MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'Public History MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'HAPP',programme:'Violence, Terrorism and Security MA',ao:'Danielle',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'Law',programme:'Criminology and Criminal Justice LLM',ao:'Joe',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'Law',programme:'Intellectual Property Law LLM',ao:'Joe',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'Law',programme:'International Commercial and Business Law LLM',ao:'Elaine',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'Law',programme:'International Human Rights Law LLM',ao:'Joe',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'Law',programme:'Law and Technology LLM',ao:'Joe',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'Law',programme:'Law LLM',ao:'Joe',ielts:'6.5 (5.5)',deposit:'No',depositDate:'',amount:''},
+  {track:'International',school:'NBE',programme:'Construction and Project Management with Industrial Internship MSC',ao:'Hannah',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'NBE',programme:'Construction and Project Management MSC',ao:'Hannah',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Accounting, Finance and Analytics MSC',ao:'Elaine',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Actuarial Science MSC',ao:'Radhika',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'AI in Business MSC',ao:'Michael',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Business Analytics MSC',ao:'Bernie, Radhika, Julie',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Digital Business MSC',ao:'Michael',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Digital Marketing and Analytics MSC',ao:'Grace',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Finance and Trading MSC',ao:'David',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Finance MSCFIN',ao:'Siobán',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Financial Analytics MSC',ao:'David',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Financial Risk Management MSC',ao:'David',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Human Resource Management MSC',ao:'Grace',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'International Business MSC',ao:'Gráinne',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Management MSC',ao:'Fiona',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Marketing MSC',ao:'Bernie, Radhika, Julie',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Master of Business Administration (with Internship) MBA',ao:'Grace',ielts:'6.5 (6.0)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Master of Business Administration MBA',ao:'Grace',ielts:'6.5 (6.0)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Supply Chain and Analytics MSC',ao:'David',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'International',school:'QBS',programme:'Technology Management MSC',ao:'Siobán',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'31st August',amount:''},
+  {track:'GIFT',school:'NBE',programme:'Construction and Project Management MSC [GIFT City]',ao:'Hannah',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'15th August',amount:''},
+  {track:'GIFT',school:'QBS',programme:'Business Analytics MSC [GIFT City]',ao:'Bernie, Radhika, Julie',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'15th August',amount:''},
+  {track:'GIFT',school:'QBS',programme:'Finance MSCFIN [GIFT City]',ao:'Siobán',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'15th August',amount:''},
+  {track:'GIFT',school:'QBS',programme:'Financial Analytics MSC [GIFT City]',ao:'David',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'15th August',amount:''},
+  {track:'GIFT',school:'QBS',programme:'AI in Business MSC [GIFT City]',ao:'Michael',ielts:'6.0 (5.5)',deposit:'Yes',depositDate:'15th August',amount:''},
+];
+const DEPOSIT_SCHEDULE_DEFAULT = [
+  {start:'2026-03-15',end:'2026-03-31',deadline:'2026-04-30'},
+  {start:'2026-04-01',end:'2026-04-15',deadline:'2026-05-15'},
+  {start:'2026-04-16',end:'2026-04-30',deadline:'2026-05-31'},
+  {start:'2026-05-01',end:'2026-05-15',deadline:'2026-06-15'},
+  {start:'2026-05-16',end:'2026-05-31',deadline:'2026-06-30'},
+  {start:'2026-06-01',end:'2026-06-15',deadline:'2026-07-15'},
+  {start:'2026-06-16',end:'2026-06-30',deadline:'2026-07-31'},
+  {start:'2026-07-01',end:'2026-07-15',deadline:'2026-08-15'},
+  {start:'2026-07-16',end:'2026-07-31',deadline:'2026-08-31'},
+  {start:'2026-08-01',end:'2026-08-15',deadline:'2026-09-15'},
+  {start:'2026-08-16',end:'2099-12-31',deadline:'No Deposit Date'},
+];
+const DECISION_LABELS = ['CO','UO','Doubt','Reject','Refer to School','Waitlist','On Hold (Appli)','Refer (PC)','Refer (ENIC)','Refusal','Academic Prog','Withdrawal'];
 
-  const targetsDocRef = doc(db, "users", currentUser.uid, "dailyTargets", todayStr());
-  unsubTargets = onSnapshot(targetsDocRef, (snap) => {
-    todayTargets = snap.exists() ? snap.data() : { PG: 0, PGR: 0, Adhoc: 0 };
-    renderDashboard();
-  });
+/* =========================================================
+   STATE (populated live from Firestore)
+   ========================================================= */
+let state = { applicants:[], waitlist:[], referrals:[], aoReference:[], depositSchedule:[] };
+
+function userCol(name){ return collection(db, "users", currentUser.uid, name); }
+function userDoc(colName, id){ return doc(db, "users", currentUser.uid, colName, id); }
+function settingsDoc(name){ return doc(db, "users", currentUser.uid, "settings", name); }
+
+async function ensureSeeds(){
+  const aoRef = settingsDoc("aoReference");
+  const aoSnap = await getDoc(aoRef);
+  if(!aoSnap.exists()) await setDoc(aoRef, { rows: AO_REFERENCE_DEFAULT });
+
+  const depRef = settingsDoc("depositSchedule");
+  const depSnap = await getDoc(depRef);
+  if(!depSnap.exists()) await setDoc(depRef, { rows: DEPOSIT_SCHEDULE_DEFAULT });
 }
 
-function stopListeners() {
-  if (unsubEntries) unsubEntries();
-  if (unsubTargets) unsubTargets();
-  allEntries = [];
+function startListeners(){
+  unsubApplicants = onSnapshot(query(userCol("applicants")), (snap) => {
+    state.applicants = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderAll();
+  });
+  unsubWaitlist = onSnapshot(query(userCol("waitlist")), (snap) => {
+    state.waitlist = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderAll();
+  });
+  unsubReferrals = onSnapshot(query(userCol("referrals")), (snap) => {
+    state.referrals = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderAll();
+  });
+  unsubAoRef = onSnapshot(settingsDoc("aoReference"), (snap) => {
+    state.aoReference = snap.exists() ? (snap.data().rows || []) : [];
+    renderAll();
+  });
+  unsubDeposit = onSnapshot(settingsDoc("depositSchedule"), (snap) => {
+    state.depositSchedule = snap.exists() ? (snap.data().rows || []) : DEPOSIT_SCHEDULE_DEFAULT.slice();
+    renderAll();
+  });
+}
+function stopListeners(){
+  [unsubApplicants,unsubWaitlist,unsubReferrals,unsubAoRef,unsubDeposit].forEach(u=>{ if(u) u(); });
+  state = { applicants:[], waitlist:[], referrals:[], aoReference:[], depositSchedule:[] };
 }
 
-// ---------------------------------------------------------------
-// Tab navigation
-// ---------------------------------------------------------------
-const pageTitles = { dashboard: "Dashboard", add: "Add Entry", records: "Records" };
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    document.querySelectorAll(".page").forEach((p) => p.classList.add("hidden"));
-    document.getElementById(`page-${tab.dataset.page}`).classList.remove("hidden");
-    document.getElementById("page-title").textContent = pageTitles[tab.dataset.page];
-    document.querySelector(".content").scrollTop = 0;
-  });
+async function saveAoReference(){ await setDoc(settingsDoc("aoReference"), { rows: state.aoReference }); }
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function addDaysIso(dateStr, days){
+  if(!dateStr) return '';
+  const d = new Date(dateStr+'T00:00:00');
+  if(isNaN(d.getTime())) return '';
+  d.setDate(d.getDate()+days);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function todayIso(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+window.autoCalcWaitlistAttempts = function(){
+  const a1 = document.getElementById('wl_a1date').value;
+  if(!a1) return;
+  document.getElementById('wl_a2date').value = addDaysIso(a1, 7);
+  document.getElementById('wl_a3date').value = addDaysIso(a1, 14);
+};
+window.confirmAction = function(btn, fn){
+  if(btn.dataset.armed === '1'){ clearTimeout(btn._resetTimer); fn(); return; }
+  btn.dataset.armed = '1';
+  btn._origHtml = btn.innerHTML;
+  btn.innerHTML = 'Sure?';
+  btn.style.background = 'var(--red)';
+  btn.style.color = '#fff';
+  btn.style.borderColor = 'var(--red)';
+  btn._resetTimer = setTimeout(()=>resetConfirmBtn(btn), 3000);
+};
+function resetConfirmBtn(btn){
+  if(!btn || !btn.isConnected) return;
+  btn.dataset.armed = '';
+  if(btn._origHtml!==undefined) btn.innerHTML = btn._origHtml;
+  btn.style.background = ''; btn.style.color = ''; btn.style.borderColor = '';
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+window.closeModal = function(id){ document.getElementById(id).classList.remove('active'); };
+
+/* =========================================================
+   NAV
+   ========================================================= */
+document.getElementById('nav').addEventListener('click',(e)=>{
+  const item = e.target.closest('.nav-item'); if(!item) return;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  item.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+item.dataset.view).classList.add('active');
+  renderAll();
 });
+window.goToWaitlistAndEdit = function(id){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('.nav-item[data-view="waitlist"]').classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-waitlist').classList.add('active');
+  renderAll();
+  editWaitlist(id);
+};
 
-// ---------------------------------------------------------------
-// Dashboard rendering
-// ---------------------------------------------------------------
-document.getElementById("date-strip").textContent = new Date().toLocaleDateString(undefined, {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-});
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+function renderDashboard(){
+  const apps = state.applicants;
+  const total = apps.length;
+  const pending = apps.filter(a=>!a.decision || a.decision==='Doubt' || a.decision==='On Hold (Appli)').length;
+  const offers = apps.filter(a=>a.decision==='CO'||a.decision==='UO').length;
+  const thisMonth = (()=>{
+    const now = new Date();
+    return apps.filter(a=>{
+      if(!a.submitted) return false;
+      const d = new Date(a.submitted);
+      return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
+    }).length;
+  })();
+  const waitlistActive = state.waitlist.filter(w=>!w.finalStatus).length;
 
-function todaysEntries() {
-  const t = todayStr();
-  return allEntries.filter((e) => (e.dateActioned || e.createdDateStr) === t);
-}
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card accent"><div class="label">Total applicants</div><div class="value">${total}</div></div>
+    <div class="stat-card warn"><div class="label">Pending decision</div><div class="value">${pending}</div></div>
+    <div class="stat-card good"><div class="label">Offers issued</div><div class="value">${offers}</div></div>
+    <div class="stat-card"><div class="label">New this month</div><div class="value">${thisMonth}</div></div>
+    <div class="stat-card warn"><div class="label">Waitlist active</div><div class="value">${waitlistActive}</div></div>
+  `;
 
-function renderDashboard() {
-  const today = todaysEntries();
-  const byCat = { PG: 0, PGR: 0, Adhoc: 0 };
-  today.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + 1; });
+  const counts = {};
+  DECISION_LABELS.forEach(d=>counts[d]=0);
+  let noDecision=0;
+  apps.forEach(a=>{ if(a.decision){ counts[a.decision]=(counts[a.decision]||0)+1; } else { noDecision++; } });
+  const max = Math.max(1, ...Object.values(counts), noDecision);
+  let barsHtml = `<div class="bar-row"><div class="bl">New / no decision</div><div class="bar-track"><div class="bar-fill" style="width:${(noDecision/max*100)}%;background:var(--text-faint)"></div></div><div class="bv">${noDecision}</div></div>`;
+  Object.entries(counts).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+    barsHtml += `<div class="bar-row"><div class="bl">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/max*100)}%"></div></div><div class="bv">${v}</div></div>`;
+  });
+  document.getElementById('decisionBars').innerHTML = barsHtml || '<div class="hint">No applicants yet — import or add some.</div>';
 
-  const assigned = (todayTargets.PG || 0) + (todayTargets.PGR || 0) + (todayTargets.Adhoc || 0);
-  const completed = today.length;
-  const pending = Math.max(assigned - completed, 0);
-  const pct = assigned > 0 ? Math.min(Math.round((completed / assigned) * 100), 100) : (completed > 0 ? 100 : 0);
+  let attn = [];
+  apps.forEach(a=>{
+    if(!a.decision) attn.push({tag:'NEW',cls:'tag-warn',who:a.name||a.appId,desc:'No decision recorded yet'});
+    if(a.decision==='Doubt') attn.push({tag:'DOUBT',cls:'tag-danger',who:a.name||a.appId,desc:'Flagged as Doubt — needs review'});
+    if(a.decision==='On Hold (Appli)') attn.push({tag:'HOLD',cls:'tag-warn',who:a.name||a.appId,desc:'On hold — check applicant docs'});
+  });
+  state.waitlist.forEach(w=>{
+    if(!w.finalStatus && w.a3date && new Date(w.a3date) < new Date()) attn.push({tag:'WAITLIST',cls:'tag-danger',who:w.name||w.appId,desc:'Past attempt 3 date with no final status'});
+  });
+  state.referrals.forEach(w=>{
+    if(!w.finalStatus && w.a3date && new Date(w.a3date) < new Date()) attn.push({tag:'REFERRAL',cls:'tag-danger',who:w.name||w.appId,desc:'Past attempt 3 date with no response from school'});
+  });
+  attn = attn.slice(0,10);
+  document.getElementById('attentionList').innerHTML = attn.length ? attn.map(a=>`
+    <div class="alert-row"><span class="tag ${a.cls}">${a.tag}</span><span class="who">${esc(a.who)}</span><span class="desc">${esc(a.desc)}</span></div>
+  `).join('') : '<div class="hint">Nothing needs attention right now.</div>';
 
-  document.getElementById("stat-assigned").textContent = assigned;
-  document.getElementById("stat-completed").textContent = completed;
-  document.getElementById("stat-pending").textContent = pending;
-  document.getElementById("ring-pct").textContent = `${pct}%`;
-
-  const circumference = 439.8;
-  const offset = circumference - (pct / 100) * circumference;
-  const ringEl = document.getElementById("ring-progress");
-  ringEl.style.strokeDashoffset = offset;
-  ringEl.style.stroke = pct >= 100 ? "var(--green)" : pct >= 50 ? "var(--blue)" : "var(--orange)";
-
-  // Targets list
-  const targetsList = document.getElementById("targets-list");
-  targetsList.innerHTML = ["PG", "PGR", "Adhoc"].map((cat) => `
-    <div class="list-row">
-      <div class="list-row-label"><span class="dot" style="background:${CATEGORY_COLOR[cat]}"></span>${cat}</div>
-      <div class="list-row-value">${byCat[cat] || 0} / ${todayTargets[cat] || 0}</div>
+  const today = todayIso();
+  const dLabel = document.getElementById('todayDateLabel');
+  if(dLabel) dLabel.textContent = new Date(today+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const dueToday = [];
+  state.waitlist.forEach(w=>{
+    if(w.a1date===today) dueToday.push({appId:w.appId, name:w.name, attempt:1, id:w.id});
+    if(w.a2date===today) dueToday.push({appId:w.appId, name:w.name, attempt:2, id:w.id});
+    if(w.a3date===today) dueToday.push({appId:w.appId, name:w.name, attempt:3, id:w.id});
+  });
+  document.getElementById('todayWaitlist').innerHTML = dueToday.length ? dueToday.map(d=>`
+    <div class="alert-row">
+      <span class="tag tag-warn">ATTEMPT ${d.attempt}</span>
+      <span class="who appid">${esc(d.appId)}</span>
+      <span class="desc">${esc(d.name)}</span>
+      <button class="btn-flex btn-sm" onclick="goToWaitlistAndEdit('${d.id}')">Open</button>
     </div>
-  `).join("");
+  `).join('') : '<div class="hint">No waitlist follow-ups scheduled for today.</div>';
 
-  // Category breakdown (all-time, or could scope to today — using today for relevance)
-  const catBreakdown = document.getElementById("category-breakdown");
-  const catTotal = today.length || 1;
-  catBreakdown.innerHTML = today.length
-    ? ["PG", "PGR", "Adhoc"].map((cat) => `
-        <div class="list-row">
-          <div class="list-row-label"><span class="dot" style="background:${CATEGORY_COLOR[cat]}"></span>${cat}</div>
-          <div class="list-row-value">${byCat[cat] || 0} (${Math.round(((byCat[cat] || 0) / catTotal) * 100)}%)</div>
-        </div>
-      `).join("")
-    : `<div class="empty-row">No entries logged today</div>`;
-
-  // Decision breakdown
-  const decCounts = {};
-  today.forEach((e) => {
-    const d = e.decision || "Pending";
-    decCounts[d] = (decCounts[d] || 0) + 1;
+  const monthMap = {};
+  apps.forEach(a=>{
+    if(!a.submitted) return;
+    const d = new Date(a.submitted);
+    const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    monthMap[key] = (monthMap[key]||0)+1;
   });
-  const decisionBreakdown = document.getElementById("decision-breakdown");
-  decisionBreakdown.innerHTML = Object.keys(decCounts).length
-    ? Object.entries(decCounts)
-        .sort((a, b) => b[1] - a[1])
-        .map(([dec, count]) => `
-          <div class="list-row">
-            <div class="list-row-label"><span class="dot" style="background:${DECISION_COLOR[dec] || "var(--label-tertiary)"}"></span>${dec}</div>
-            <div class="list-row-value">${count}</div>
-          </div>
-        `).join("")
-    : `<div class="empty-row">No decisions logged today</div>`;
-
-  // Recent entries (today, most recent first — allEntries already ordered desc)
-  const recentEntries = document.getElementById("recent-entries");
-  recentEntries.innerHTML = today.length
-    ? today.slice(0, 6).map((e) => recordRowHTML(e)).join("")
-    : `<div class="empty-row">No entries yet today</div>`;
-  bindRecordRowClicks(recentEntries);
+  const keys = Object.keys(monthMap).sort();
+  const maxM = Math.max(1,...keys.map(k=>monthMap[k]));
+  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('monthChart').innerHTML = keys.length ? keys.map(k=>{
+    const [y,m] = k.split('-');
+    const v = monthMap[k];
+    return `<div class="month-col"><div class="mv">${v}</div><div class="month-bar" style="height:${(v/maxM*100)}%"></div><div class="ml">${monthNames[+m-1]} '${y.slice(2)}</div></div>`;
+  }).join('') : '<div class="hint">No submitted-date data yet.</div>';
 }
 
-// ---------------------------------------------------------------
-// Targets edit sheet
-// ---------------------------------------------------------------
-const targetsBackdrop = document.getElementById("targets-backdrop");
-document.getElementById("edit-targets-btn").addEventListener("click", () => {
-  document.getElementById("target-pg").value = todayTargets.PG || 0;
-  document.getElementById("target-pgr").value = todayTargets.PGR || 0;
-  document.getElementById("target-adhoc").value = todayTargets.Adhoc || 0;
-  targetsBackdrop.classList.remove("hidden");
-});
-document.getElementById("cancel-targets-btn").addEventListener("click", () => {
-  targetsBackdrop.classList.add("hidden");
-});
-targetsBackdrop.addEventListener("click", (e) => {
-  if (e.target === targetsBackdrop) targetsBackdrop.classList.add("hidden");
-});
-document.getElementById("save-targets-btn").addEventListener("click", async () => {
-  const PG = Number(document.getElementById("target-pg").value) || 0;
-  const PGR = Number(document.getElementById("target-pgr").value) || 0;
-  const Adhoc = Number(document.getElementById("target-adhoc").value) || 0;
-  const targetsDocRef = doc(db, "users", currentUser.uid, "dailyTargets", todayStr());
-  await setDoc(targetsDocRef, { PG, PGR, Adhoc });
-  targetsBackdrop.classList.add("hidden");
-  showToast("Targets saved");
+/* =========================================================
+   PIPELINE
+   ========================================================= */
+function populateFilterOptions(){
+  const decSel = document.getElementById('filterDecision');
+  decSel.innerHTML = '<option value="">All decisions</option>' + DECISION_LABELS.map(d=>`<option>${d}</option>`).join('') + '<option value="__none__">New / no decision</option>';
+  const schools = [...new Set(state.aoReference.map(r=>r.school))].sort();
+  const schSel = document.getElementById('filterSchool');
+  schSel.innerHTML = '<option value="">All schools</option>' + schools.map(s=>`<option>${s}</option>`).join('');
+}
+window.resetFilters = function(){
+  document.getElementById('pipelineSearch').value='';
+  document.getElementById('filterDecision').value='';
+  document.getElementById('filterResidency').value='';
+  document.getElementById('filterSchool').value='';
+  renderPipeline();
+};
+['pipelineSearch','filterDecision','filterResidency','filterSchool'].forEach(id=>{
+  document.addEventListener('input',(e)=>{ if(e.target.id===id) renderPipeline(); });
+  document.addEventListener('change',(e)=>{ if(e.target.id===id) renderPipeline(); });
 });
 
-// ---------------------------------------------------------------
-// Add Entry page
-// ---------------------------------------------------------------
-document.querySelectorAll("#category-segmented .segment").forEach((seg) => {
-  seg.addEventListener("click", () => {
-    document.querySelectorAll("#category-segmented .segment").forEach((s) => s.classList.remove("active"));
-    seg.classList.add("active");
-    selectedCategory = seg.dataset.cat;
-  });
-});
+function renderPipeline(){
+  const q = (document.getElementById('pipelineSearch').value||'').toLowerCase();
+  const fd = document.getElementById('filterDecision').value;
+  const fr = document.getElementById('filterResidency').value;
+  const fs = document.getElementById('filterSchool').value;
+  let rows = state.applicants.slice();
+  if(q) rows = rows.filter(a => [a.name,a.appId,a.course,a.nationality,a.school].some(v=>(v||'').toLowerCase().includes(q)));
+  if(fd) rows = rows.filter(a => fd==='__none__' ? !a.decision : a.decision===fd);
+  if(fr) rows = rows.filter(a => a.residency===fr);
+  if(fs) rows = rows.filter(a => a.school===fs);
+  rows.sort((a,b)=>(b.submitted||'').localeCompare(a.submitted||''));
 
-// Default date fields to today for convenience
-document.getElementById("f-submitted").value = todayStr();
-document.getElementById("f-actioned").value = todayStr();
+  document.getElementById('pipelineCount').textContent = rows.length;
+  document.getElementById('pipelineBody').innerHTML = rows.length ? rows.map(a=>`
+    <tr>
+      <td class="appid">${esc(a.appId)}</td>
+      <td>${esc(a.name)}</td>
+      <td>${esc(a.residency)}</td>
+      <td>${esc(a.nationality)}</td>
+      <td>${esc(a.school)}</td>
+      <td>${esc(a.course)}</td>
+      <td>${esc(a.submitted)}</td>
+      <td>${esc(a.admitTerm)}</td>
+      <td>${a.decision ? `<span class="badge badge-${a.decision.replace(/[^A-Za-z]/g,'')}">${esc(a.decision)}</span>` : `<span class="badge badge-New">NEW</span>`}</td>
+      <td>${esc(a.dateActioned)}</td>
+      <td>${esc(a.ao)}</td>
+      <td class="actions-cell">
+        <button class="btn-flex btn-sm btn-icon" onclick="editApplicant('${a.id}')" title="Edit">✎</button>
+        <button class="btn-flex btn-sm btn-icon btn-danger" onclick="confirmAction(this, ()=>deleteApplicant('${a.id}'))" title="Delete">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr class="empty-row"><td colspan="12">No applicants match. Add one, or import your CSV from the Import/Export tab.</td></tr>`;
+}
 
-const entryForm = document.getElementById("entry-form");
-const formStatus = document.getElementById("form-status");
-
-entryForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const appId = document.getElementById("f-appid").value.trim();
-  const applicant = document.getElementById("f-applicant").value.trim();
-  if (!appId || !applicant) {
-    formStatus.textContent = "App ID and Applicant are required.";
-    formStatus.classList.add("error");
-    return;
-  }
-
-  const entry = {
-    category: selectedCategory,
-    appId,
-    applicant,
-    residency: document.getElementById("f-residency").value,
-    nationality: document.getElementById("f-nationality").value.trim(),
-    school: document.getElementById("f-school").value.trim(),
-    course: document.getElementById("f-course").value.trim(),
-    admitTerm: document.getElementById("f-admitterm").value || null,
-    submittedDate: document.getElementById("f-submitted").value || null,
-    decision: document.getElementById("f-decision").value || null,
-    dateActioned: document.getElementById("f-actioned").value || todayStr(),
-    aoAssigned: document.getElementById("f-ao").value.trim(),
-    notes: document.getElementById("f-notes").value.trim(),
-    createdAt: serverTimestamp(),
+window.showApplicantModal = function(){
+  document.getElementById('applicantModalTitle').textContent='New Applicant';
+  document.getElementById('app_editId').value='';
+  ['app_appid','app_name','app_nationality','app_submitted','app_admitterm','app_dateactioned','app_notes','app_ao','app_ielts','app_deposit'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('app_residency').value='OVER';
+  document.getElementById('app_decision').value='';
+  populateSchoolSelect();
+  populateCourseSelect();
+  document.getElementById('applicantModalBackdrop').classList.add('active');
+};
+function populateSchoolSelect(){
+  const schools = [...new Set(state.aoReference.map(r=>r.school))].sort();
+  document.getElementById('app_school').innerHTML = schools.map(s=>`<option>${s}</option>`).join('');
+}
+function populateCourseSelect(){
+  const school = document.getElementById('app_school').value;
+  const residency = document.getElementById('app_residency').value;
+  const track = residency==='GIFT' ? 'GIFT' : 'International';
+  const courses = state.aoReference.filter(r=>r.school===school && r.track===track);
+  document.getElementById('app_course').innerHTML = courses.map(c=>`<option>${esc(c.programme)}</option>`).join('') || '<option value="">— no matching courses —</option>';
+  onResidencyOrCourseChange();
+}
+window.onSchoolChange = function(){ populateCourseSelect(); };
+window.onResidencyOrCourseChange = function(){
+  const school = document.getElementById('app_school').value;
+  const course = document.getElementById('app_course').value;
+  const residency = document.getElementById('app_residency').value;
+  const track = residency==='GIFT' ? 'GIFT' : 'International';
+  const ref = state.aoReference.find(r=>r.school===school && r.programme===course && r.track===track);
+  document.getElementById('app_ao').value = ref ? ref.ao : '';
+  document.getElementById('app_ielts').value = ref ? ref.ielts : '';
+  document.getElementById('app_deposit').value = ref ? (ref.deposit==='Yes' ? `Yes — ${ref.depositDate}` : 'No') : '';
+};
+window.editApplicant = function(id){
+  const a = state.applicants.find(x=>x.id===id); if(!a) return;
+  document.getElementById('applicantModalTitle').textContent='Edit Applicant';
+  document.getElementById('app_editId').value=a.id;
+  document.getElementById('app_appid').value=a.appId||'';
+  document.getElementById('app_name').value=a.name||'';
+  document.getElementById('app_residency').value=a.residency||'OVER';
+  document.getElementById('app_nationality').value=a.nationality||'';
+  populateSchoolSelect();
+  document.getElementById('app_school').value=a.school||'';
+  populateCourseSelect();
+  document.getElementById('app_course').value=a.course||'';
+  document.getElementById('app_submitted').value=a.submitted||'';
+  document.getElementById('app_admitterm').value=a.admitTerm||'';
+  document.getElementById('app_decision').value=a.decision||'';
+  document.getElementById('app_dateactioned').value=a.dateActioned||'';
+  document.getElementById('app_notes').value=a.notes||'';
+  onResidencyOrCourseChange();
+  document.getElementById('app_ao').value=a.ao||document.getElementById('app_ao').value;
+  document.getElementById('app_ielts').value=a.ielts||document.getElementById('app_ielts').value;
+  document.getElementById('app_deposit').value=a.deposit||document.getElementById('app_deposit').value;
+  document.getElementById('applicantModalBackdrop').classList.add('active');
+};
+window.saveApplicant = async function(){
+  const editId = document.getElementById('app_editId').value;
+  const rec = {
+    appId: document.getElementById('app_appid').value.trim(),
+    name: document.getElementById('app_name').value.trim(),
+    residency: document.getElementById('app_residency').value,
+    nationality: document.getElementById('app_nationality').value.trim(),
+    school: document.getElementById('app_school').value,
+    course: document.getElementById('app_course').value,
+    submitted: document.getElementById('app_submitted').value,
+    admitTerm: document.getElementById('app_admitterm').value,
+    decision: document.getElementById('app_decision').value,
+    dateActioned: document.getElementById('app_dateactioned').value,
+    ao: document.getElementById('app_ao').value,
+    ielts: document.getElementById('app_ielts').value,
+    deposit: document.getElementById('app_deposit').value,
+    notes: document.getElementById('app_notes').value.trim(),
   };
+  if(!rec.name && !rec.appId){ toast('Add at least a name or App ID'); return; }
+  try{
+    if(editId) await updateDoc(userDoc('applicants', editId), rec);
+    else await addDoc(userCol('applicants'), rec);
+    closeModal('applicantModalBackdrop'); toast('Applicant saved');
+  }catch(err){ console.error(err); toast('Save failed — check your connection'); }
+};
+window.deleteApplicant = async function(id){
+  try{ await deleteDoc(userDoc('applicants', id)); toast('Deleted'); }
+  catch(err){ console.error(err); toast('Delete failed'); }
+};
 
-  const saveBtn = document.getElementById("save-entry-btn");
-  saveBtn.disabled = true;
-  try {
-    const entriesRef = collection(db, "users", currentUser.uid, "applications");
-    await addDoc(entriesRef, entry);
-    formStatus.classList.remove("error");
-    formStatus.textContent = "Entry saved ✓";
-    entryForm.reset();
-    document.getElementById("f-submitted").value = todayStr();
-    document.getElementById("f-actioned").value = todayStr();
-    document.getElementById("f-residency").value = "OVER";
-    showToast("Entry saved");
-    setTimeout(() => { formStatus.textContent = ""; }, 2500);
-  } catch (err) {
-    formStatus.classList.add("error");
-    formStatus.textContent = "Couldn't save — check your connection.";
-    console.error(err);
-  } finally {
-    saveBtn.disabled = false;
+/* =========================================================
+   WAITLIST
+   ========================================================= */
+function renderWaitlist(){
+  const rows = state.waitlist.slice().sort((a,b)=>(b.a1date||'').localeCompare(a.a1date||''));
+  document.getElementById('waitlistBody').innerHTML = rows.length ? rows.map(w=>`
+    <tr>
+      <td class="appid">${esc(w.appId)}${w.name ? ' <span class="hint">'+esc(w.name)+'</span>' : ''}</td>
+      <td>${esc(w.a1date)} ${w.a1sent==='Yes'?'✓':''}</td>
+      <td>${esc(w.a2date)} ${w.a2sent==='Yes'?'✓':''}</td>
+      <td>${esc(w.a3date)} ${w.a3sent==='Yes'?'✓':''}</td>
+      <td>${w.finalStatus?`<span class="badge badge-${w.finalStatus.replace(/[^A-Za-z]/g,'')}">${esc(w.finalStatus)}</span>`:'<span class="hint">pending</span>'}</td>
+      <td class="actions-cell">
+        <button class="btn-flex btn-sm btn-icon" onclick="editWaitlist('${w.id}')">✎</button>
+        <button class="btn-flex btn-sm btn-icon btn-danger" onclick="confirmAction(this, ()=>deleteWaitlist('${w.id}'))">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr class="empty-row"><td colspan="6">No waitlist entries yet.</td></tr>`;
+}
+window.showWaitlistModal = function(){
+  document.getElementById('waitlistModalTitle').textContent='New Waitlist Entry';
+  document.getElementById('wl_editId').value='';
+  ['wl_appid','wl_name','wl_schoolao','wl_officer','wl_a1date','wl_a2date','wl_a3date','wl_notes'].forEach(id=>document.getElementById(id).value='');
+  ['wl_emailsent','wl_responded','wl_issued','wl_a1sent','wl_a2sent','wl_a3sent'].forEach(id=>document.getElementById(id).value='No');
+  document.getElementById('wl_finalstatus').value='';
+  document.getElementById('waitlistModalBackdrop').classList.add('active');
+};
+window.editWaitlist = function(id){
+  const w = state.waitlist.find(x=>x.id===id); if(!w) return;
+  document.getElementById('waitlistModalTitle').textContent='Edit Waitlist Entry';
+  document.getElementById('wl_editId').value=w.id;
+  document.getElementById('wl_appid').value=w.appId||'';
+  document.getElementById('wl_name').value=w.name||'';
+  document.getElementById('wl_schoolao').value=w.schoolAo||'';
+  document.getElementById('wl_officer').value=w.officer||'';
+  document.getElementById('wl_emailsent').value=w.emailSent||'No';
+  document.getElementById('wl_responded').value=w.responded||'No';
+  document.getElementById('wl_issued').value=w.issued||'No';
+  document.getElementById('wl_finalstatus').value=w.finalStatus||'';
+  document.getElementById('wl_a1date').value=w.a1date||'';
+  document.getElementById('wl_a1sent').value=w.a1sent||'No';
+  document.getElementById('wl_a2date').value=w.a2date||'';
+  document.getElementById('wl_a2sent').value=w.a2sent||'No';
+  document.getElementById('wl_a3date').value=w.a3date||'';
+  document.getElementById('wl_a3sent').value=w.a3sent||'No';
+  document.getElementById('wl_notes').value=w.notes||'';
+  document.getElementById('waitlistModalBackdrop').classList.add('active');
+};
+window.saveWaitlist = async function(){
+  const editId = document.getElementById('wl_editId').value;
+  const rec = {
+    appId: document.getElementById('wl_appid').value.trim(),
+    name: document.getElementById('wl_name').value.trim(),
+    schoolAo: document.getElementById('wl_schoolao').value.trim(),
+    officer: document.getElementById('wl_officer').value.trim(),
+    emailSent: document.getElementById('wl_emailsent').value,
+    responded: document.getElementById('wl_responded').value,
+    issued: document.getElementById('wl_issued').value,
+    finalStatus: document.getElementById('wl_finalstatus').value,
+    a1date: document.getElementById('wl_a1date').value,
+    a1sent: document.getElementById('wl_a1sent').value,
+    a2date: document.getElementById('wl_a2date').value,
+    a2sent: document.getElementById('wl_a2sent').value,
+    a3date: document.getElementById('wl_a3date').value,
+    a3sent: document.getElementById('wl_a3sent').value,
+    notes: document.getElementById('wl_notes').value.trim(),
+  };
+  if(!rec.appId && !rec.name){ toast('Add at least an App ID or name'); return; }
+  try{
+    if(editId) await updateDoc(userDoc('waitlist', editId), rec);
+    else await addDoc(userCol('waitlist'), rec);
+    closeModal('waitlistModalBackdrop'); toast('Waitlist entry saved');
+  }catch(err){ console.error(err); toast('Save failed'); }
+};
+window.deleteWaitlist = async function(id){
+  try{ await deleteDoc(userDoc('waitlist', id)); toast('Deleted'); }
+  catch(err){ console.error(err); toast('Delete failed'); }
+};
+
+/* =========================================================
+   REFER TO SCHOOL
+   ========================================================= */
+function renderReferrals(){
+  const rows = state.referrals.slice().sort((a,b)=>(b.a1date||'').localeCompare(a.a1date||''));
+  document.getElementById('referralsBody').innerHTML = rows.length ? rows.map(w=>`
+    <tr>
+      <td class="appid">${esc(w.appId)}</td>
+      <td>${esc(w.name)}</td>
+      <td>${esc(w.schoolAo)}</td>
+      <td>${esc(w.officer)}</td>
+      <td>${esc(w.emailSent)}</td>
+      <td>${esc(w.responded)}</td>
+      <td>${esc(w.issued)}</td>
+      <td class="actions-cell">
+        <button class="btn-flex btn-sm btn-icon" onclick="editReferral('${w.id}')">✎</button>
+        <button class="btn-flex btn-sm btn-icon btn-danger" onclick="confirmAction(this, ()=>deleteReferral('${w.id}'))">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr class="empty-row"><td colspan="8">No referrals yet.</td></tr>`;
+}
+window.showReferralModal = function(){
+  document.getElementById('referralModalTitle').textContent='New Referral';
+  document.getElementById('ref_editId').value='';
+  ['ref_appid','ref_name','ref_schoolao','ref_officer','ref_a1date','ref_a2date','ref_a3date','ref_notes'].forEach(id=>document.getElementById(id).value='');
+  ['ref_emailsent','ref_responded','ref_issued','ref_a1sent','ref_a2sent','ref_a3sent'].forEach(id=>document.getElementById(id).value='No');
+  document.getElementById('ref_finalstatus').value='';
+  document.getElementById('referralModalBackdrop').classList.add('active');
+};
+window.editReferral = function(id){
+  const w = state.referrals.find(x=>x.id===id); if(!w) return;
+  document.getElementById('referralModalTitle').textContent='Edit Referral';
+  document.getElementById('ref_editId').value=w.id;
+  document.getElementById('ref_appid').value=w.appId||'';
+  document.getElementById('ref_name').value=w.name||'';
+  document.getElementById('ref_schoolao').value=w.schoolAo||'';
+  document.getElementById('ref_officer').value=w.officer||'';
+  document.getElementById('ref_emailsent').value=w.emailSent||'No';
+  document.getElementById('ref_responded').value=w.responded||'No';
+  document.getElementById('ref_issued').value=w.issued||'No';
+  document.getElementById('ref_finalstatus').value=w.finalStatus||'';
+  document.getElementById('ref_a1date').value=w.a1date||'';
+  document.getElementById('ref_a1sent').value=w.a1sent||'No';
+  document.getElementById('ref_a2date').value=w.a2date||'';
+  document.getElementById('ref_a2sent').value=w.a2sent||'No';
+  document.getElementById('ref_a3date').value=w.a3date||'';
+  document.getElementById('ref_a3sent').value=w.a3sent||'No';
+  document.getElementById('ref_notes').value=w.notes||'';
+  document.getElementById('referralModalBackdrop').classList.add('active');
+};
+window.saveReferral = async function(){
+  const editId = document.getElementById('ref_editId').value;
+  const rec = {
+    appId: document.getElementById('ref_appid').value.trim(),
+    name: document.getElementById('ref_name').value.trim(),
+    schoolAo: document.getElementById('ref_schoolao').value.trim(),
+    officer: document.getElementById('ref_officer').value.trim(),
+    emailSent: document.getElementById('ref_emailsent').value,
+    responded: document.getElementById('ref_responded').value,
+    issued: document.getElementById('ref_issued').value,
+    finalStatus: document.getElementById('ref_finalstatus').value,
+    a1date: document.getElementById('ref_a1date').value,
+    a1sent: document.getElementById('ref_a1sent').value,
+    a2date: document.getElementById('ref_a2date').value,
+    a2sent: document.getElementById('ref_a2sent').value,
+    a3date: document.getElementById('ref_a3date').value,
+    a3sent: document.getElementById('ref_a3sent').value,
+    notes: document.getElementById('ref_notes').value.trim(),
+  };
+  if(!rec.appId && !rec.name){ toast('Add at least an App ID or name'); return; }
+  try{
+    if(editId) await updateDoc(userDoc('referrals', editId), rec);
+    else await addDoc(userCol('referrals'), rec);
+    closeModal('referralModalBackdrop'); toast('Referral saved');
+  }catch(err){ console.error(err); toast('Save failed'); }
+};
+window.deleteReferral = async function(id){
+  try{ await deleteDoc(userDoc('referrals', id)); toast('Deleted'); }
+  catch(err){ console.error(err); toast('Delete failed'); }
+};
+
+/* =========================================================
+   OFFER NOTE BUILDER
+   ========================================================= */
+let currentNoteType = 'international';
+window.setNoteType = function(type){
+  currentNoteType = type;
+  document.querySelectorAll('.pill-tab').forEach(t=>t.classList.toggle('active', t.dataset.notetype===type));
+};
+window.generateOfferNote = function(){
+  const course = document.getElementById('note_course').value.trim();
+  const country = document.getElementById('note_country').value.trim();
+  const citizenship = document.getElementById('note_citizenship').value;
+  const englishReq = document.getElementById('note_english_req').value.trim();
+  const english = document.getElementById('note_english').value;
+  const academic = document.getElementById('note_academic').value;
+  const academicDetail = document.getElementById('note_academic_detail').value.trim();
+  const transcripts = document.getElementById('note_transcripts').value;
+  const degreeCert = document.getElementById('note_degreecert').value;
+  const depositReq = document.getElementById('note_deposit').value;
+  const depositText = document.getElementById('note_deposit_text').value.trim();
+
+  const conditions = [];
+  if(academic === 'Pursuing') conditions.push(academicDetail || 'Successful Completion of degree');
+  if(english === 'Not Met') conditions.push('IELTS ' + (englishReq || 'requirement not yet met'));
+  if(transcripts === 'Not Provided') conditions.push('Transcripts');
+  if(degreeCert === 'Not Provided') conditions.push('Degree Certificate');
+  if(citizenship === 'Not Provided') conditions.push('Proof of Citizenship');
+  if(depositReq === 'Yes') conditions.push(depositText || 'Deposit');
+
+  const isConditional = conditions.length > 0;
+  let out = `Recommend: ${isConditional ? 'Conditional' : 'Unconditional'} Offer`;
+  if(isConditional){ out += ' based on  + ' + conditions.join(' + '); }
+  out += `\n\nCourse: ${course || '—'}\nCountry: ${country || '—'}\nCitizenship: ${citizenship}\nEnglish: ${english}${englishReq ? ' ('+englishReq+')' : ''}\nAcademic: ${academic}${academicDetail && academic==='Pursuing' ? ' — '+academicDetail : ''}\nTranscripts: ${transcripts}\nDegree Cert: ${degreeCert}\nDeposit: ${depositReq}${depositText && depositReq==='Yes' ? ' — '+depositText : ''}`;
+
+  document.getElementById('noteOutput').textContent = out;
+};
+window.copyNoteOutput = function(){
+  const text = document.getElementById('noteOutput').textContent;
+  navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard')).catch(()=>toast('Copy failed — select text manually'));
+};
+
+/* =========================================================
+   ENGLISH CHECKER
+   ========================================================= */
+window.checkEnglish = function(){
+  const tier = document.getElementById('eng_tier').value;
+  const test = document.getElementById('eng_test').value;
+  const overall = parseFloat(document.getElementById('eng_overall').value);
+  const band = parseFloat(document.getElementById('eng_band').value);
+  const [reqOverall, reqBand] = tier.split('-').map(Number);
+  const el = document.getElementById('eng_result');
+
+  if(isNaN(overall) || isNaN(band)){ el.innerHTML = '<span style="color:var(--orange)">Enter both an overall score and lowest band score.</span>'; return; }
+
+  let note='';
+  if(test !== 'IELTS'){ note = ' (cross-test comparison is indicative — verify against the official QUB equivalency table)'; }
+  const overallOk = test==='IELTS' ? overall >= reqOverall : true;
+  const bandOk = test==='IELTS' ? band >= reqBand : true;
+
+  if(test==='IELTS'){
+    const pass = overallOk && bandOk;
+    el.innerHTML = pass
+      ? `<span style="color:var(--green)">✓ Meets requirement</span> — IELTS ${overall} overall (${band} lowest band) against ${reqOverall} (${reqBand}) required.`
+      : `<span style="color:var(--red)">✗ Does not meet requirement</span> — IELTS ${overall} overall (${band} lowest band) against ${reqOverall} (${reqBand}) required.`;
+  } else {
+    el.innerHTML = `<span style="color:var(--orange)">Manual check needed</span> — cross-reference ${test} score of ${overall}/${band} against the equivalency table below for the ${reqOverall} (${reqBand}) tier.${note}`;
   }
-});
+};
 
-// ---------------------------------------------------------------
-// Records page
-// ---------------------------------------------------------------
-document.getElementById("search-input").addEventListener("input", (e) => {
-  recordsSearch = e.target.value.trim().toLowerCase();
-  renderRecords();
-});
-
-document.querySelectorAll("#filter-chips .chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    document.querySelectorAll("#filter-chips .chip").forEach((c) => c.classList.remove("active"));
-    chip.classList.add("active");
-    recordsFilter = chip.dataset.filter;
-    renderRecords();
-  });
-});
-
-function recordRowHTML(e) {
-  const decColor = DECISION_COLOR[e.decision] || "var(--label-tertiary)";
-  return `
-    <div class="list-row record-row" data-id="${e.id}">
-      <div class="record-main">
-        <div class="record-name">${escapeHTML(e.applicant || "Unnamed")}</div>
-        <div class="record-sub">${escapeHTML(e.appId || "")} · ${escapeHTML(e.course || "—")}</div>
-      </div>
-      <div class="record-right">
-        <span class="badge" style="background:${decColor}22;color:${decColor}">${escapeHTML(e.decision || "Pending")}</span>
-        <span class="record-date">${e.dateActioned || ""}</span>
-      </div>
-    </div>
-  `;
+/* =========================================================
+   AO REFERENCE TABLE
+   ========================================================= */
+function renderAoRef(){
+  const q = (document.getElementById('aoSearch').value||'').toLowerCase();
+  const trackF = document.getElementById('aoTrackFilter').value;
+  let rows = state.aoReference.slice();
+  if(q) rows = rows.filter(r=>[r.school,r.programme,r.ao].some(v=>(v||'').toLowerCase().includes(q)));
+  if(trackF) rows = rows.filter(r=>r.track===trackF);
+  rows.sort((a,b)=> (a.school+a.programme).localeCompare(b.school+b.programme));
+  document.getElementById('aoBody').innerHTML = rows.length ? rows.map((r)=>`
+    <tr>
+      <td>${esc(r.track)}</td><td>${esc(r.school)}</td><td>${esc(r.programme)}</td><td>${esc(r.ao)}</td>
+      <td>${esc(r.ielts)}</td><td>${esc(r.deposit)}</td><td>${esc(r.amount)}</td><td>${esc(r.depositDate)}</td>
+      <td class="actions-cell">
+        <button class="btn-flex btn-sm btn-icon" onclick="editAoRow('${r.track}','${encodeURIComponent(r.programme)}')">✎</button>
+        <button class="btn-flex btn-sm btn-icon btn-danger" onclick="confirmAction(this, ()=>deleteAoRow('${r.track}','${encodeURIComponent(r.programme)}'))">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr class="empty-row"><td colspan="9">No matches.</td></tr>`;
+  populateBulkDepositSchoolSelect();
 }
+document.addEventListener('input',(e)=>{ if(e.target.id==='aoSearch') renderAoRef(); });
+document.addEventListener('change',(e)=>{ if(e.target.id==='aoTrackFilter') renderAoRef(); if(e.target.id==='bulk_track') populateBulkDepositSchoolSelect(); });
 
-function bindRecordRowClicks(container) {
-  container.querySelectorAll(".record-row").forEach((row) => {
-    row.addEventListener("click", () => openDetail(row.dataset.id));
-  });
+function populateBulkDepositSchoolSelect(){
+  const sel = document.getElementById('bulk_school'); if(!sel) return;
+  const track = document.getElementById('bulk_track').value;
+  const current = sel.value;
+  const schools = [...new Set(state.aoReference.filter(r=>r.track===track).map(r=>r.school))].sort();
+  sel.innerHTML = schools.map(s=>`<option>${esc(s)}</option>`).join('') || '<option value="">— no schools on this track —</option>';
+  if(schools.includes(current)) sel.value = current;
 }
-
-function renderRecords() {
-  let list = allEntries;
-  if (recordsFilter !== "all") list = list.filter((e) => e.category === recordsFilter);
-  if (recordsSearch) {
-    list = list.filter((e) =>
-      [e.applicant, e.appId, e.course, e.school, e.nationality]
-        .filter(Boolean)
-        .some((f) => f.toLowerCase().includes(recordsSearch))
-    );
+window.applyBulkDeposit = async function(){
+  const track = document.getElementById('bulk_track').value;
+  const school = document.getElementById('bulk_school').value;
+  const deposit = document.getElementById('bulk_deposit').value;
+  const amount = document.getElementById('bulk_amount').value.trim();
+  const depositDate = document.getElementById('bulk_depositdate').value.trim();
+  const resultEl = document.getElementById('bulkDepositResult');
+  if(!school){ resultEl.innerHTML = '<span style="color:var(--orange)">Pick a school first.</span>'; return; }
+  let count = 0;
+  const rows = state.aoReference.map(r=>{
+    if(r.track===track && r.school===school){ count++; return {...r, deposit, amount, depositDate}; }
+    return r;
+  });
+  if(count===0){ resultEl.innerHTML = '<span style="color:var(--orange)">No matching courses found.</span>'; return; }
+  state.aoReference = rows;
+  await saveAoReference();
+  resultEl.innerHTML = `<span style="color:var(--green)">Applied to ${count} course(s) in ${esc(school)}.</span>`;
+};
+window.showAoModal = function(){
+  document.getElementById('ao_editId').value='';
+  ['ao_school','ao_programme','ao_ao','ao_ielts','ao_depositdate','ao_amount'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ao_track').value='International';
+  document.getElementById('ao_deposit').value='No';
+  document.getElementById('aoModalBackdrop').classList.add('active');
+};
+window.editAoRow = function(track, encProgramme){
+  const programme = decodeURIComponent(encProgramme);
+  const r = state.aoReference.find(x=>x.track===track && x.programme===programme); if(!r) return;
+  document.getElementById('ao_editId').value = track+'||'+programme;
+  document.getElementById('ao_track').value=r.track;
+  document.getElementById('ao_school').value=r.school;
+  document.getElementById('ao_programme').value=r.programme;
+  document.getElementById('ao_ao').value=r.ao;
+  document.getElementById('ao_ielts').value=r.ielts;
+  document.getElementById('ao_deposit').value=r.deposit;
+  document.getElementById('ao_amount').value=r.amount||'';
+  document.getElementById('ao_depositdate').value=r.depositDate;
+  document.getElementById('aoModalBackdrop').classList.add('active');
+};
+window.deleteAoRow = async function(track, encProgramme){
+  const programme = decodeURIComponent(encProgramme);
+  state.aoReference = state.aoReference.filter(r=>!(r.track===track && r.programme===programme));
+  await saveAoReference(); toast('Removed');
+};
+window.saveAoRow = async function(){
+  const editId = document.getElementById('ao_editId').value;
+  const rec = {
+    track: document.getElementById('ao_track').value,
+    school: document.getElementById('ao_school').value.trim(),
+    programme: document.getElementById('ao_programme').value.trim(),
+    ao: document.getElementById('ao_ao').value.trim(),
+    ielts: document.getElementById('ao_ielts').value.trim(),
+    deposit: document.getElementById('ao_deposit').value,
+    amount: document.getElementById('ao_amount').value.trim(),
+    depositDate: document.getElementById('ao_depositdate').value.trim(),
+  };
+  if(!rec.school || !rec.programme){ toast('School and Programme are required'); return; }
+  if(editId){
+    const [oldTrack, oldProgramme] = editId.split('||');
+    const idx = state.aoReference.findIndex(r=>r.track===oldTrack && r.programme===oldProgramme);
+    if(idx>=0) state.aoReference[idx]=rec; else state.aoReference.push(rec);
+  } else {
+    state.aoReference.push(rec);
   }
-  const recordsList = document.getElementById("records-list");
-  recordsList.innerHTML = list.length
-    ? list.map((e) => recordRowHTML(e)).join("")
-    : `<div class="empty-row">No matching records</div>`;
-  bindRecordRowClicks(recordsList);
-}
+  await saveAoReference();
+  closeModal('aoModalBackdrop'); toast('Reference row saved');
+};
 
-// ---------------------------------------------------------------
-// Record detail sheet
-// ---------------------------------------------------------------
-const detailBackdrop = document.getElementById("detail-backdrop");
-function openDetail(id) {
-  const e = allEntries.find((x) => x.id === id);
-  if (!e) return;
-  activeDetailId = id;
-  const rows = [
-    ["Category", e.category],
-    ["App ID", e.appId],
-    ["Residency", e.residency],
-    ["Nationality", e.nationality],
-    ["School", e.school],
-    ["Course", e.course],
-    ["Admit term", e.admitTerm],
-    ["Submitted", e.submittedDate],
-    ["Decision", e.decision],
-    ["Date actioned", e.dateActioned],
-    ["AO assigned", e.aoAssigned],
-    ["Notes", e.notes],
-  ];
-  document.getElementById("detail-content").innerHTML = `
-    <div class="detail-title">${escapeHTML(e.applicant || "Unnamed")}</div>
-    ${rows.filter(([, v]) => v).map(([k, v]) => `
-      <div class="detail-row"><span class="k">${k}</span><span class="v">${escapeHTML(String(v))}</span></div>
-    `).join("")}
-  `;
-  detailBackdrop.classList.remove("hidden");
+/* =========================================================
+   DEPOSIT SCHEDULE
+   ========================================================= */
+function renderDeposit(){
+  document.getElementById('depositBody').innerHTML = state.depositSchedule.map(d=>`
+    <tr><td>${d.start}</td><td>${d.deadline}</td></tr>
+  `).join('');
 }
-document.getElementById("close-detail-btn").addEventListener("click", () => {
-  detailBackdrop.classList.add("hidden");
-  activeDetailId = null;
-});
-detailBackdrop.addEventListener("click", (e) => {
-  if (e.target === detailBackdrop) { detailBackdrop.classList.add("hidden"); activeDetailId = null; }
-});
-document.getElementById("delete-entry-btn").addEventListener("click", async () => {
-  if (!activeDetailId) return;
-  if (!confirm("Delete this entry? This can't be undone.")) return;
-  await deleteDoc(doc(db, "users", currentUser.uid, "applications", activeDetailId));
-  detailBackdrop.classList.add("hidden");
-  activeDetailId = null;
-  showToast("Entry deleted");
-});
+window.lookupDeposit = function(){
+  const dateVal = document.getElementById('deposit_date').value;
+  const el = document.getElementById('deposit_result');
+  if(!dateVal){ el.innerHTML = '<span style="color:var(--orange)">Pick a date first.</span>'; return; }
+  const d = new Date(dateVal);
+  const match = state.depositSchedule.find(r => d >= new Date(r.start) && d <= new Date(r.end));
+  if(!match){ el.innerHTML = '<span style="color:var(--red)">No matching range in the schedule — check manually.</span>'; return; }
+  el.innerHTML = match.deadline === 'No Deposit Date'
+    ? '<span style="color:var(--orange)">No deposit date scheduled for this range yet.</span>'
+    : `<span style="color:var(--green)">Deposit deadline: ${match.deadline}</span>`;
+};
 
-// ---------------------------------------------------------------
-// Toast helper
-// ---------------------------------------------------------------
-let toastTimer = null;
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  toast.textContent = msg;
-  toast.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
+/* =========================================================
+   IMPORT / EXPORT
+   ========================================================= */
+function parseCsv(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i], next = text[i+1];
+    if(inQuotes){
+      if(c === '"' && next === '"'){ field += '"'; i++; }
+      else if(c === '"'){ inQuotes = false; }
+      else field += c;
+    } else {
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ row.push(field); field=''; }
+      else if(c === '\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else if(c === '\r'){ /* skip */ }
+      else field += c;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(f=>f!==''));
 }
-
-function escapeHTML(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
+function normHeader(h){ return (h||'').trim().toLowerCase().replace(/[^a-z0-9]/g,''); }
+function findCol(headers, candidates){
+  const norm = headers.map(normHeader);
+  for(const c of candidates){
+    const idx = norm.indexOf(normHeader(c));
+    if(idx>=0) return idx;
+  }
+  return -1;
 }
+function toIsoDate(v){
+  if(!v) return '';
+  const d = new Date(v);
+  if(isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0,10);
+}
+window.importCsv = async function(){
+  const input = document.getElementById('csvImportInput');
+  const resultEl = document.getElementById('importResult');
+  if(!input.files || !input.files[0]){ toast('Choose a CSV file first'); return; }
+  const reader = new FileReader();
+  reader.onload = async (e)=>{
+    try{
+      const rows = parseCsv(e.target.result);
+      if(rows.length < 2){ resultEl.textContent = 'No data rows found.'; return; }
+      const headers = rows[0];
+      const col = {
+        ao: findCol(headers,['AO Name','SupportAO','AO']),
+        appId: findCol(headers,['App ID','AppID','PGADM Number']),
+        name: findCol(headers,['Applicant','Name','Applicant Name']),
+        residency: findCol(headers,['Residency']),
+        nationality: findCol(headers,['Nationality']),
+        school: findCol(headers,['QUB School','School']),
+        course: findCol(headers,['Name of Course','Course']),
+        submitted: findCol(headers,['Submitted Date','Submitted']),
+        admitTerm: findCol(headers,['Admit Term']),
+        decision: findCol(headers,['Decision']),
+        dateActioned: findCol(headers,['Date Actioned']),
+      };
+      resultEl.innerHTML = '<span style="color:var(--text-dim)">Importing…</span>';
+      let added=0, updated=0;
+      for(let i=1;i<rows.length;i++){
+        const r = rows[i];
+        const appId = col.appId>=0 ? (r[col.appId]||'').trim() : '';
+        const name = col.name>=0 ? (r[col.name]||'').trim() : '';
+        if(!appId && !name) continue;
+        const rec = {
+          appId, name,
+          ao: col.ao>=0 ? r[col.ao] : '',
+          residency: col.residency>=0 ? r[col.residency] : 'OVER',
+          nationality: col.nationality>=0 ? r[col.nationality] : '',
+          school: col.school>=0 ? r[col.school] : '',
+          course: col.course>=0 ? r[col.course] : '',
+          submitted: col.submitted>=0 ? toIsoDate(r[col.submitted]) : '',
+          admitTerm: col.admitTerm>=0 ? toIsoDate(r[col.admitTerm]) : '',
+          decision: col.decision>=0 ? r[col.decision] : '',
+          dateActioned: col.dateActioned>=0 ? toIsoDate(r[col.dateActioned]) : '',
+          notes:'',
+        };
+        const existing = appId ? state.applicants.find(a=>a.appId===appId) : null;
+        if(existing){ await updateDoc(userDoc('applicants', existing.id), rec); updated++; }
+        else { await addDoc(userCol('applicants'), rec); added++; }
+      }
+      resultEl.innerHTML = `<span style="color:var(--green)">Imported: ${added} new, ${updated} updated.</span>`;
+    }catch(err){
+      console.error(err);
+      resultEl.innerHTML = `<span style="color:var(--red)">Import failed: ${err.message}</span>`;
+    }
+  };
+  reader.readAsText(input.files[0]);
+};
+function toCsvValue(v){
+  v = v==null ? '' : String(v);
+  if(/[",\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function downloadText(filename, text){
+  const blob = new Blob([text],{type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+window.exportApplicantsCsv = function(){
+  const headers = ['App ID','Applicant','Residency','Nationality','QUB School','Course','Submitted Date','Admit Term','Decision','Date Actioned','Support AO','Notes'];
+  const lines = [headers.join(',')];
+  state.applicants.forEach(a=>{
+    lines.push([a.appId,a.name,a.residency,a.nationality,a.school,a.course,a.submitted,a.admitTerm,a.decision,a.dateActioned,a.ao,a.notes].map(toCsvValue).join(','));
+  });
+  downloadText('qub_applicants_export.csv', lines.join('\n'));
+  toast('Exported applicants CSV');
+};
+window.exportWaitlistCsv = function(){
+  const headers = ['App ID','Applicant','School AO','Officer','Email Sent','Responded','Offer/Reject Issued','Attempt1 Date','Attempt1 Sent','Attempt2 Date','Attempt2 Sent','Attempt3 Date','Attempt3 Sent','Final Status','Notes'];
+  const lines = [headers.join(',')];
+  state.waitlist.forEach(w=>{
+    lines.push([w.appId,w.name,w.schoolAo,w.officer,w.emailSent,w.responded,w.issued,w.a1date,w.a1sent,w.a2date,w.a2sent,w.a3date,w.a3sent,w.finalStatus,w.notes].map(toCsvValue).join(','));
+  });
+  downloadText('qub_waitlist_export.csv', lines.join('\n'));
+  toast('Exported waitlist CSV');
+};
+window.exportJsonBackup = function(){
+  downloadText('qub_crm_backup_'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify(state,null,2));
+  toast('Full backup downloaded');
+};
+window.restoreJsonBackup = async function(){
+  const input = document.getElementById('jsonImportInput');
+  if(!input.files || !input.files[0]){ toast('Choose a JSON backup file first'); return; }
+  if(!document.getElementById('restoreConfirmCheck').checked){ toast('Tick the confirmation checkbox first'); return; }
+  const reader = new FileReader();
+  reader.onload = async (e)=>{
+    try{
+      const parsed = JSON.parse(e.target.result);
+      toast('Restoring…');
 
+      // Wipe existing subcollection docs, then re-add from backup
+      for(const collName of ['applicants','waitlist','referrals']){
+        const snap = state[collName] || [];
+        for(const doc0 of snap){ await deleteDoc(userDoc(collName, doc0.id)); }
+      }
+      for(const a of (parsed.applicants||[])){ const {id, ...rest} = a; await addDoc(userCol('applicants'), rest); }
+      for(const w of (parsed.waitlist||[])){ const {id, ...rest} = w; await addDoc(userCol('waitlist'), rest); }
+      for(const r of (parsed.referrals||[])){ const {id, ...rest} = r; await addDoc(userCol('referrals'), rest); }
+
+      state.aoReference = parsed.aoReference && parsed.aoReference.length ? parsed.aoReference : AO_REFERENCE_DEFAULT.slice();
+      state.depositSchedule = parsed.depositSchedule && parsed.depositSchedule.length ? parsed.depositSchedule : DEPOSIT_SCHEDULE_DEFAULT.slice();
+      await saveAoReference();
+      await setDoc(settingsDoc('depositSchedule'), { rows: state.depositSchedule });
+
+      toast('Backup restored');
+    }catch(err){ console.error(err); toast('Restore failed: invalid JSON'); }
+  };
+  reader.readAsText(input.files[0]);
+};
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function renderAll(){
+  renderDashboard();
+  populateFilterOptions();
+  renderPipeline();
+  renderWaitlist();
+  renderReferrals();
+  renderAoRef();
+  renderDeposit();
+}
 </script>
 </body>
 </html>
