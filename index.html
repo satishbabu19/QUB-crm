@@ -109,6 +109,7 @@
   .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
   .stat-card .label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;font-weight:600;}
   .stat-card .value{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-0.5px;}
+  .stat-card .delta{font-size:11px;margin-top:4px;color:var(--text-faint);}
   .stat-card.accent{border-color:var(--accent-dim);}
   .stat-card.accent .value{color:var(--accent);}
   .stat-card.warn .value{color:var(--amber);}
@@ -328,7 +329,7 @@
     <!-- WAITLIST -->
     <div class="view" id="view-waitlist">
       <div class="view-head">
-        <div><h2>Waitlist</h2><div class="sub">School responses & follow-up attempts</div></div>
+        <div><h2>Waitlist</h2><div class="sub">School responses &amp; follow-up attempts</div></div>
         <button class="btn btn-primary" onclick="showWaitlistModal()">+ New Waitlist Entry</button>
       </div>
       <div class="table-wrap">
@@ -565,7 +566,7 @@
 <!-- Applicant Modal -->
 <div class="modal-backdrop" id="applicantModalBackdrop">
   <div class="modal">
-    <h3><span id="applicantModalTitle">New Applicant</span><span class="close" onclick="closeModal('applicantModalBackdrop')">×</span></h3>
+    <h3><span id="applicantModalTitle">New Applicant</span><span class="close" onclick="closeModal('applicantModalBackdrop')">&times;</span></h3>
     <input type="hidden" id="app_editId">
     <div class="form-grid">
       <div class="field"><label>App ID</label><input type="text" id="app_appid" placeholder="PGADM-000000000"></div>
@@ -603,7 +604,7 @@
 <!-- Waitlist Modal -->
 <div class="modal-backdrop" id="waitlistModalBackdrop">
   <div class="modal">
-    <h3><span id="waitlistModalTitle">New Waitlist Entry</span><span class="close" onclick="closeModal('waitlistModalBackdrop')">×</span></h3>
+    <h3><span id="waitlistModalTitle">New Waitlist Entry</span><span class="close" onclick="closeModal('waitlistModalBackdrop')">&times;</span></h3>
     <input type="hidden" id="wl_editId">
     <div class="form-grid">
       <div class="field"><label>App ID</label><input type="text" id="wl_appid" placeholder="PGADM-000000000"></div>
@@ -634,7 +635,7 @@
 <!-- Referral Modal -->
 <div class="modal-backdrop" id="referralModalBackdrop">
   <div class="modal">
-    <h3><span id="referralModalTitle">New Referral</span><span class="close" onclick="closeModal('referralModalBackdrop')">×</span></h3>
+    <h3><span id="referralModalTitle">New Referral</span><span class="close" onclick="closeModal('referralModalBackdrop')">&times;</span></h3>
     <input type="hidden" id="ref_editId">
     <div class="form-grid">
       <div class="field"><label>App ID</label><input type="text" id="ref_appid" placeholder="PGADM-000000000"></div>
@@ -664,7 +665,7 @@
 <!-- AO Modal -->
 <div class="modal-backdrop" id="aoModalBackdrop">
   <div class="modal">
-    <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">×</span></h3>
+    <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">&times;</span></h3>
     <input type="hidden" id="ao_editId">
     <div class="form-grid">
       <div class="field"><label>Track</label><select id="ao_track"><option>International</option><option>GIFT</option></select></div>
@@ -687,7 +688,7 @@
 
 <script>
 /* =========================================================
-   STEP 3 CONFIG — PASTE YOUR SUPABASE URL & ANON/PUBLISHABLE KEY
+   SUPABASE CONFIG
    ========================================================= */
 const SUPABASE_URL = "https://mwtjdqxrfjylcrdwzozl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_3lUaYGyIzfQYVfoRD3XJfw_QL4Rna7J";
@@ -1127,7 +1128,7 @@ function renderDashboard(){
     return `<div class="month-col"><div class="mv">${v}</div><div class="month-bar" style="height:${(v/maxM*100)}%"></div><div class="ml">${monthNames[+m-1]} '${y.slice(2)}</div></div>`;
   }).join('') : '<div class="hint">No submitted-date data yet.</div>';
 }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c])); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* =========================================================
    PIPELINE
