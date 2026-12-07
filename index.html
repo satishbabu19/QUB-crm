@@ -329,7 +329,7 @@
     <!-- WAITLIST -->
     <div class="view" id="view-waitlist">
       <div class="view-head">
-        <div><h2>Waitlist</h2><div class="sub">School responses &amp; follow-up attempts</div></div>
+        <div><h2>Waitlist</h2><div class="sub">School responses & follow-up attempts</div></div>
         <button class="btn btn-primary" onclick="showWaitlistModal()">+ New Waitlist Entry</button>
       </div>
       <div class="table-wrap">
@@ -503,7 +503,10 @@
 
     <!-- DEPOSIT -->
     <div class="view" id="view-deposit">
-      <div class="view-head"><div><h2>Deposit Deadlines</h2><div class="sub">Fortnightly lookup — offer date range → deposit deadline</div></div></div>
+      <div class="view-head">
+        <div><h2>Deposit Deadlines</h2><div class="sub">Fortnightly lookup — offer date range → deposit deadline</div></div>
+        <button class="btn btn-primary" onclick="showDepositModal()">+ Add Deadline</button>
+      </div>
       <div class="panel">
         <h3>Find a deadline</h3>
         <div class="form-grid cols3">
@@ -517,7 +520,7 @@
       <div class="panel">
         <h3>Full schedule</h3>
         <div class="table-wrap"><table>
-          <thead><tr><th>Offer date range start</th><th>Deposit deadline</th></tr></thead>
+          <thead><tr><th>Offer date range start</th><th>Offer date range end</th><th>Deposit deadline</th><th></th></tr></thead>
           <tbody id="depositBody"></tbody>
         </table></div>
       </div>
@@ -566,7 +569,7 @@
 <!-- Applicant Modal -->
 <div class="modal-backdrop" id="applicantModalBackdrop">
   <div class="modal">
-    <h3><span id="applicantModalTitle">New Applicant</span><span class="close" onclick="closeModal('applicantModalBackdrop')">&times;</span></h3>
+    <h3><span id="applicantModalTitle">New Applicant</span><span class="close" onclick="closeModal('applicantModalBackdrop')">×</span></h3>
     <input type="hidden" id="app_editId">
     <div class="form-grid">
       <div class="field"><label>App ID</label><input type="text" id="app_appid" placeholder="PGADM-000000000"></div>
@@ -604,7 +607,7 @@
 <!-- Waitlist Modal -->
 <div class="modal-backdrop" id="waitlistModalBackdrop">
   <div class="modal">
-    <h3><span id="waitlistModalTitle">New Waitlist Entry</span><span class="close" onclick="closeModal('waitlistModalBackdrop')">&times;</span></h3>
+    <h3><span id="waitlistModalTitle">New Waitlist Entry</span><span class="close" onclick="closeModal('waitlistModalBackdrop')">×</span></h3>
     <input type="hidden" id="wl_editId">
     <div class="form-grid">
       <div class="field"><label>App ID</label><input type="text" id="wl_appid" placeholder="PGADM-000000000"></div>
@@ -635,7 +638,7 @@
 <!-- Referral Modal -->
 <div class="modal-backdrop" id="referralModalBackdrop">
   <div class="modal">
-    <h3><span id="referralModalTitle">New Referral</span><span class="close" onclick="closeModal('referralModalBackdrop')">&times;</span></h3>
+    <h3><span id="referralModalTitle">New Referral</span><span class="close" onclick="closeModal('referralModalBackdrop')">×</span></h3>
     <input type="hidden" id="ref_editId">
     <div class="form-grid">
       <div class="field"><label>App ID</label><input type="text" id="ref_appid" placeholder="PGADM-000000000"></div>
@@ -665,7 +668,7 @@
 <!-- AO Modal -->
 <div class="modal-backdrop" id="aoModalBackdrop">
   <div class="modal">
-    <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">&times;</span></h3>
+    <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">×</span></h3>
     <input type="hidden" id="ao_editId">
     <div class="form-grid">
       <div class="field"><label>Track</label><select id="ao_track"><option>International</option><option>GIFT</option></select></div>
@@ -680,6 +683,23 @@
     <div class="form-actions">
       <button class="btn" onclick="closeModal('aoModalBackdrop')">Cancel</button>
       <button class="btn btn-primary" onclick="saveAoRow()">Save row</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit Deadline Modal -->
+<div class="modal-backdrop" id="depositModalBackdrop">
+  <div class="modal">
+    <h3><span id="depositModalTitle">Add Deposit Deadline</span><span class="close" onclick="closeModal('depositModalBackdrop')">×</span></h3>
+    <input type="hidden" id="dep_editId">
+    <div class="form-grid">
+      <div class="field"><label>Offer date range start</label><input type="date" id="dep_start"></div>
+      <div class="field"><label>Offer date range end</label><input type="date" id="dep_end"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Deposit deadline</label><input type="text" id="dep_deadline" placeholder="e.g. 2026-04-30 or No Deposit Date"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('depositModalBackdrop')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDepositRow()">Save deadline</button>
     </div>
   </div>
 </div>
@@ -1128,7 +1148,7 @@ function renderDashboard(){
     return `<div class="month-col"><div class="mv">${v}</div><div class="month-bar" style="height:${(v/maxM*100)}%"></div><div class="ml">${monthNames[+m-1]} '${y.slice(2)}</div></div>`;
   }).join('') : '<div class="hint">No submitted-date data yet.</div>';
 }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c])); }
 
 /* =========================================================
    PIPELINE
@@ -1608,9 +1628,65 @@ async function saveAoRow(){
    DEPOSIT SCHEDULE
    ========================================================= */
 function renderDeposit(){
-  document.getElementById('depositBody').innerHTML = state.depositSchedule.map(d=>`
-    <tr><td>${d.start}</td><td>${d.deadline}</td></tr>
-  `).join('');
+  const rows = state.depositSchedule.slice().sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  document.getElementById('depositBody').innerHTML = rows.length ? rows.map(d=>`
+    <tr>
+      <td>${esc(d.start)}</td>
+      <td>${esc(d.end)}</td>
+      <td>${esc(d.deadline)}</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-icon" onclick="editDepositRow('${d.id}')" title="Edit">✎</button>
+        <button class="btn btn-sm btn-icon btn-danger" onclick="confirmAction(this, ()=>deleteDepositRow('${d.id}'))" title="Delete">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr class="empty-row"><td colspan="4">No deposit deadlines yet.</td></tr>`;
+}
+function showDepositModal(){
+  document.getElementById('depositModalTitle').textContent = 'Add Deposit Deadline';
+  document.getElementById('dep_editId').value = '';
+  document.getElementById('dep_start').value = '';
+  document.getElementById('dep_end').value = '';
+  document.getElementById('dep_deadline').value = '';
+  document.getElementById('depositModalBackdrop').classList.add('active');
+}
+function editDepositRow(id){
+  const d = state.depositSchedule.find(x=>x.id===id); if(!d) return;
+  document.getElementById('depositModalTitle').textContent = 'Edit Deposit Deadline';
+  document.getElementById('dep_editId').value = d.id;
+  document.getElementById('dep_start').value = d.start || '';
+  document.getElementById('dep_end').value = d.end || '';
+  document.getElementById('dep_deadline').value = d.deadline || '';
+  document.getElementById('depositModalBackdrop').classList.add('active');
+}
+async function saveDepositRow(){
+  const id = document.getElementById('dep_editId').value || uid();
+  const rec = {
+    id,
+    start: document.getElementById('dep_start').value,
+    end: document.getElementById('dep_end').value,
+    deadline: document.getElementById('dep_deadline').value.trim()
+  };
+  if(!rec.start || !rec.end || !rec.deadline){
+    toast('Fill in start date, end date, and deadline');
+    return;
+  }
+  const { error } = await sb.from('deposit_schedule').upsert(
+    { id: rec.id, start_date: rec.start, end_date: rec.end, deadline: rec.deadline },
+    { onConflict: 'id' }
+  );
+  if(error){ toast('Save failed: ' + error.message); return; }
+  const idx = state.depositSchedule.findIndex(x=>x.id===id);
+  if(idx>=0) state.depositSchedule[idx] = rec; else state.depositSchedule.push(rec);
+  closeModal('depositModalBackdrop');
+  toast('Deposit deadline saved');
+  renderAll();
+}
+async function deleteDepositRow(id){
+  const { error } = await sb.from('deposit_schedule').delete().eq('id', id);
+  if(error){ toast('Delete failed: ' + error.message); return; }
+  state.depositSchedule = state.depositSchedule.filter(x=>x.id!==id);
+  renderAll();
+  toast('Deleted');
 }
 function lookupDeposit(){
   const dateVal = document.getElementById('deposit_date').value;
