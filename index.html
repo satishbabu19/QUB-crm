@@ -1659,12 +1659,17 @@ function findCol(headers, candidates){
 function toIsoDate(v){
   if(!v) return '';
   const s = String(v).trim();
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
   if(m){
-    const day = m[1].padStart(2, '0');
-    const month = m[2].padStart(2, '0');
-    const year = m[3];
-    return `${year}-${month}-${day}`;
+    const dayNum = parseInt(m[1], 10);
+    const monthNum = parseInt(m[2], 10);
+    let year = m[3];
+    if(year.length === 2) year = '20' + year;
+    if(monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31){
+      const day = String(dayNum).padStart(2, '0');
+      const month = String(monthNum).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
   }
   const d = new Date(s);
   if(isNaN(d.getTime())) return '';
