@@ -1658,9 +1658,20 @@ function findCol(headers, candidates){
 }
 function toIsoDate(v){
   if(!v) return '';
-  const d = new Date(v);
+  const s = String(v).trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m){
+    const day = m[1].padStart(2, '0');
+    const month = m[2].padStart(2, '0');
+    const year = m[3];
+    return `${year}-${month}-${day}`;
+  }
+  const d = new Date(s);
   if(isNaN(d.getTime())) return '';
-  return d.toISOString().slice(0,10);
+  const y = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  const da = String(d.getDate()).padStart(2, '0');
+  return `${y}-${mo}-${da}`;
 }
 function importCsv(){
   const input = document.getElementById('csvImportInput');
