@@ -311,7 +311,7 @@
       <div class="toolbar">
         <input type="search" class="search-box" id="pipelineSearch" placeholder="Search name, App ID, course, nationality...">
         <select id="filterDecision"><option value="">All decisions</option></select>
-        <select id="filterResidency"><option value="">All residency</option><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option></select>
+        <select id="filterResidency"><option value="">All residency</option><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option><option value="PHD">PhD</option></select>
         <select id="filterSchool"><option value="">All schools</option></select>
         <button class="btn btn-sm" onclick="resetFilters()">Reset</button>
       </div>
@@ -367,6 +367,7 @@
           <div class="pill-tabs">
             <div class="pill-tab active" data-notetype="international" onclick="setNoteType('international')">International App</div>
             <div class="pill-tab" data-notetype="gift" onclick="setNoteType('gift')">GIFT App</div>
+            <div class="pill-tab" data-notetype="phd" onclick="setNoteType('phd')">PhD App</div>
           </div>
           <div class="form-grid">
             <div class="field"><label>Course</label><input type="text" id="note_course" placeholder="e.g. Business Analytics MSC"></div>
@@ -471,7 +472,7 @@
         <h3>Set deposit for a whole school <span class="muted">applies to every course under that school/track in one go</span></h3>
         <div class="form-grid cols3">
           <div class="field"><label>Track</label>
-            <select id="bulk_track"><option>International</option><option>GIFT</option></select></div>
+            <select id="bulk_track"><option>International</option><option>GIFT</option><option>PHD</option></select></div>
           <div class="field"><label>School</label>
             <select id="bulk_school"></select></div>
           <div class="field"><label>Deposit required</label>
@@ -491,6 +492,7 @@
           <option value="">All tracks</option>
           <option value="International">International</option>
           <option value="GIFT">GIFT</option>
+          <option value="PHD">PhD</option>
         </select>
       </div>
       <div class="table-wrap">
@@ -572,7 +574,7 @@
       <div class="field"><label>App ID</label><input type="text" id="app_appid" placeholder="PGADM-000000000"></div>
       <div class="field"><label>Applicant name</label><input type="text" id="app_name"></div>
       <div class="field"><label>Residency</label>
-        <select id="app_residency" onchange="onResidencyOrCourseChange()"><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option></select></div>
+        <select id="app_residency" onchange="onResidencyOrCourseChange()"><option value="OVER">International (OVER)</option><option value="GIFT">GIFT</option><option value="PHD">PhD</option></select></div>
       <div class="field"><label>Nationality</label><input type="text" id="app_nationality"></div>
       <div class="field"><label>QUB School</label>
         <select id="app_school" onchange="onSchoolChange()"></select></div>
@@ -668,7 +670,7 @@
     <h3><span>Add / Edit Reference Row</span><span class="close" onclick="closeModal('aoModalBackdrop')">&times;</span></h3>
     <input type="hidden" id="ao_editId">
     <div class="form-grid">
-      <div class="field"><label>Track</label><select id="ao_track"><option>International</option><option>GIFT</option></select></div>
+      <div class="field"><label>Track</label><select id="ao_track"><option>International</option><option>GIFT</option><option>PHD</option></select></div>
       <div class="field"><label>School</label><input type="text" id="ao_school"></div>
       <div class="field" style="grid-column:1/-1;"><label>Programme</label><input type="text" id="ao_programme"></div>
       <div class="field"><label>Support AO(s)</label><input type="text" id="ao_ao"></div>
@@ -1203,7 +1205,7 @@ function populateSchoolSelect(){
 function populateCourseSelect(){
   const school = document.getElementById('app_school').value;
   const residency = document.getElementById('app_residency').value;
-  const track = residency==='GIFT' ? 'GIFT' : 'International';
+  const track = residency==='GIFT' ? 'GIFT' : (residency==='PHD' ? 'PHD' : 'International');
   const courses = state.aoReference.filter(r=>r.school===school && r.track===track);
   document.getElementById('app_course').innerHTML = courses.map(c=>`<option>${esc(c.programme)}</option>`).join('') || '<option value="">— no matching courses —</option>';
   onResidencyOrCourseChange();
@@ -1213,7 +1215,7 @@ function onResidencyOrCourseChange(){
   const school = document.getElementById('app_school').value;
   const course = document.getElementById('app_course').value;
   const residency = document.getElementById('app_residency').value;
-  const track = residency==='GIFT' ? 'GIFT' : 'International';
+  const track = residency==='GIFT' ? 'GIFT' : (residency==='PHD' ? 'PHD' : 'International');
   const ref = state.aoReference.find(r=>r.school===school && r.programme===course && r.track===track);
   document.getElementById('app_ao').value = ref ? ref.ao : '';
   document.getElementById('app_ielts').value = ref ? ref.ielts : '';
@@ -1471,7 +1473,8 @@ function generateOfferNote(){
   if(depositReq === 'Yes') conditions.push(depositText || 'Deposit');
 
   const isConditional = conditions.length > 0;
-  let out = `Recommend: ${isConditional ? 'Conditional' : 'Unconditional'} Offer`;
+  const trackLabel = currentNoteType === 'phd' ? 'PhD' : (currentNoteType === 'gift' ? 'GIFT' : 'International');
+  let out = `[${trackLabel}] Recommend: ${isConditional ? 'Conditional' : 'Unconditional'} Offer`;
   if(isConditional){
     out += ' based on  + ' + conditions.join(' + ');
   }
